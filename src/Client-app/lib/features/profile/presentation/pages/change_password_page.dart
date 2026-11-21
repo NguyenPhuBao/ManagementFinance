@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../shared/theme/app_colors.dart';
 import '../../../auth/data/repositories/auth_repository.dart';
+import '../../../auth/domain/dieu_kien_mat_khau.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../../core/ui/thong_bao_nhanh.dart';
 
@@ -55,23 +56,74 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
     }
   }
 
-  Widget _buildCheckItem(String text) {
+  /// Một dòng điều kiện: đạt thì dấu tích xanh, chưa đạt thì vòng rỗng xám — đổi theo từng ký tự gõ vào ô mới.
+  Widget _buildCheckItem(DieuKienMatKhau dieuKien, bool dat) {
+    final mau = dat ? AppColors.income : AppColors.textSecondary;
     return Padding(
+      key: Key('dieu-kien-${dieuKien.name}'),
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
         children: [
-          const Icon(Icons.check_circle, color: AppColors.income, size: 18),
+          Icon(dat ? Icons.check_circle : Icons.radio_button_unchecked, color: mau, size: 18),
           const SizedBox(width: 8),
-          Text(
-            text,
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
-              color: AppColors.income,
+          Flexible(
+            child: Text(
+              dieuKien.nhan,
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: mau),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  static Color _mauMuc(MucManhMatKhau muc) => switch (muc) {
+        MucManhMatKhau.manh => const Color(0xFF006E1C),
+        MucManhMatKhau.trungBinh => AppColors.warning,
+        MucManhMatKhau.yeu => AppColors.expense,
+        MucManhMatKhau.chuaNhap => AppColors.outlineVariant,
+      };
+
+  Widget _buildDoManh() {
+    final matKhau = _newPasswordController.text;
+    final muc = mucManh(matKhau);
+    final soDat = dieuKienDat(matKhau).length;
+    final mau = _mauMuc(muc);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Text(
+              'Mức độ bảo mật',
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.textSecondary),
+            ),
+            Text(
+              muc.nhan,
+              key: const Key('muc-do-manh'),
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: mau),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            for (var i = 0; i < DieuKienMatKhau.values.length; i++) ...[
+              if (i > 0) const SizedBox(width: 4),
+              Expanded(
+                child: Container(
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: i < soDat ? mau : AppColors.outlineVariant.withValues(alpha: 0.5),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ],
     );
   }
 
@@ -187,10 +239,10 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                     TextFormField(
                       controller: _newPasswordController,
                       obscureText: _obscureNew,
+                      onChanged: (_) => setState(() {}),
                       validator: (v) {
                         if (v == null || v.isEmpty) return 'Vui lòng nhập mật khẩu mới';
-                        if (v.length < 6) return 'Mật khẩu tối thiểu 6 ký tự';
-                        return null;
+                        return loiMatKhauMoi(v);
                       },
                       decoration: InputDecoration(
                         prefixIcon: const Icon(Icons.lock_outline, color: AppColors.outline),
@@ -215,45 +267,11 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                     ),
                     const SizedBox(height: 12),
                     
-                    // Password Strength
-                    const Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Mức độ bảo mật',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                        Text(
-                          'Mật khẩu mạnh',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF006E1C),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(child: Container(height: 4, decoration: BoxDecoration(color: const Color(0xFF006E1C), borderRadius: BorderRadius.circular(2)))),
-                        const SizedBox(width: 4),
-                        Expanded(child: Container(height: 4, decoration: BoxDecoration(color: const Color(0xFF006E1C), borderRadius: BorderRadius.circular(2)))),
-                        const SizedBox(width: 4),
-                        Expanded(child: Container(height: 4, decoration: BoxDecoration(color: const Color(0xFF006E1C), borderRadius: BorderRadius.circular(2)))),
-                        const SizedBox(width: 4),
-                        Expanded(child: Container(height: 4, decoration: BoxDecoration(color: const Color(0xFF006E1C), borderRadius: BorderRadius.circular(2)))),
-                      ],
-                    ),
+                    // Độ mạnh + bốn điều kiện: đọc từ `dieu_kien_mat_khau.dart`, đổi theo ô mật khẩu mới (2026-11-21).
+                    _buildDoManh(),
                     const SizedBox(height: 16),
-                    _buildCheckItem('Tối thiểu 8 ký tự'),
-                    _buildCheckItem('Chứa chữ hoa và chữ thường'),
-                    _buildCheckItem('Chứa ít nhất 1 chữ số'),
-                    _buildCheckItem('Chứa ít nhất 1 ký tự đặc biệt'),
+                    for (final d in DieuKienMatKhau.values)
+                      _buildCheckItem(d, dieuKienDat(_newPasswordController.text).contains(d)),
                     const SizedBox(height: 16),
 
                     // Confirm Password
