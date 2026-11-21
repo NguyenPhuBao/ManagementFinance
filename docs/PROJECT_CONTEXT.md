@@ -617,7 +617,17 @@ src/Backend/
 
 ---
 
-## 14. Trạng thái hiện tại (cập nhật cuối 2026-11-16)
+## 14. Trạng thái hiện tại (cập nhật cuối 2026-11-21)
+
+### 🔑 Mật khẩu mới ở màn Đổi mật khẩu phải đủ bốn điều kiện (2026-11-21 phiên 59, `f7029f52`, mã xong, chưa đo máy)
+
+Người dùng mở chốt mã cho riêng việc này: ô mật khẩu mới chỉ đòi 6 ký tự trong khi màn in sẵn bốn điều kiện (8 ký tự, hoa + thường,
+chữ số, ký tự đặc biệt) luôn "đạt" và thanh "Mật khẩu mạnh" cố định. Nay một định nghĩa `features/auth/domain/dieu_kien_mat_khau.dart`
+(`DieuKienMatKhau`, `dieuKienDat`, `loiMatKhauMoi`, `mucManh`) cho phép kiểm khi bấm Cập nhật, danh sách điều kiện và thanh độ mạnh — cả
+hai đổi theo từng ký tự gõ (Yếu đỏ · Trung bình cam · Mạnh xanh, "Mạnh" ⇔ đủ bốn). Đếm ký tự theo code point, chữ hoa / thường xét cả chữ
+Việt có dấu, ký tự đặc biệt = không chữ, không số, không khoảng trắng. **Mật khẩu HIỆN TẠI vẫn nhận ≥ 6** (tài khoản cũ). Server
+(`auth.validation.js`) vẫn ≥ 6 — app siết hơn là an toàn. ⚠️ Màn **Đăng ký** (không kiểm độ dài, server chặn < 6) và **Đặt lại mật khẩu**
+(chỉ ≥ 8) CHƯA theo luật này — người dùng chốt *"chưa cần"*. `flutter test` 9669 / 11 skip, analyze 20.
 
 ### 💎 Trần ví tính cả ví lưu trữ (2026-11-17, mã xong, ✅ đo máy ảo đạt)
 
