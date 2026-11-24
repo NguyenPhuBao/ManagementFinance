@@ -540,7 +540,7 @@ export default {
     },
     deleteModal: {
       title: 'Delete user',
-      warning: 'The account moves to pending deletion, related wallets are disabled and the user is signed out. Enter your PIN to confirm.',
+      warning: 'The account is deleted, related wallets are deactivated and the user is signed out. Enter your PIN to confirm.',
       confirmBtn: 'Delete',
     },
     alerts: {
@@ -673,7 +673,7 @@ export default {
     },
     syncModal: {
       title: 'Save category changes',
-      description: 'Changes apply to every user. Enter your PIN to confirm.',
+      description: 'Changes apply only to accounts created after you save. Existing accounts keep their categories. Enter your PIN to confirm.',
       confirmBtn: 'Save',
       syncSuccess: 'Category changes saved.',
     },
@@ -686,7 +686,7 @@ export default {
     },
     alerts: {
       nameRequired: 'Enter a category name.',
-      duplicateName: 'Category "{name}" of the same type already exists.',
+      duplicateName: 'Category "{name}" already exists.',
     },
   },
 

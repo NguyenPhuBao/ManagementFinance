@@ -141,16 +141,17 @@ ModuleName/
 
 #### 3.2.4 Database — PostgreSQL (PersonFinance)
 
-- **ORM**: Prisma (`src/Backend/prisma/schema.prisma`, 30 model, đếm 2026-11-14)
+- **ORM**: Prisma (`src/Backend/prisma/schema.prisma`, 34 model, đếm 2026-11-23; CSDL có 37 bảng)
 - **Môi trường**: Production và CSDL dùng chung là Supabase (PostgreSQL); dev / test dùng PostgreSQL cục bộ (CSDL thử riêng, đặt qua `TEST_DATABASE_URL`).
 - **Schema**: `public`
-- Quản lý schema bằng **tệp SQL lũy đẳng** `src/Backend/database/N_*.sql` (hiện tới `54_policy_documents_status.sql`); cấu trúc bảng hiện hành mô tả ở `docs/Rule_Project/New_Database.md` (nguồn sự thật hơn các sơ đồ trong mục này).
+- Lược đồ cài mới: một tệp `src/Backend/database/FlowMoney_Schema.sql` (dựng 2026-11-23 từ lược đồ thật của CSDL vận hành, gồm migration đến 56; các tệp `N_*.sql` cũ đã gộp và xoá); cấu trúc bảng hiện hành mô tả ở `docs/Rule_Project/New_Database.md` (nguồn sự thật hơn các sơ đồ trong mục này).
 
 > **Quy trình thay đổi CSDL (DB Guard, thay quy định 2026-08-18):**
-> 1. Viết DDL vào `database/N_*.sql` lũy đẳng (kiểm trùng số `N` trước).
+> 1. Viết DDL vào `database/N_*.sql` lũy đẳng (N = số lớn nhất đã gộp + 1, bắt đầu từ 57).
 > 2. Áp bằng script có kiểm soát `scripts/apply_migration_file.js` (Supabase chỉ áp khi Chủ dự án xác nhận).
 > 3. Cập nhật `prisma/schema.prisma` → `npm run prisma:generate` → `npm run db:verify-indexes`.
-> 4. **Cấm** `prisma migrate dev` / `prisma db push` trên Supabase / Production: Prisma không giữ partial index và trigger pháp lý (`scripts/db-guard.js` chặn).
+> 4. Gộp vào lược đồ cài mới: `node scripts/gop-migration.js database/N_*.sql`, rồi xoá tệp `N`.
+> 5. **Cấm** `prisma migrate dev` / `prisma db push` trên Supabase / Production: Prisma không giữ partial index và trigger pháp lý (`scripts/db-guard.js` chặn).
 >
 > **Quy tắc bắt buộc khác**: Khi có sự thay đổi CSDL, luôn phải cập nhật Module Sync theo CSDL mới - theo template Sync đã có & đang dùng.
 
@@ -1314,8 +1315,7 @@ Kẻ tấn công dùng Refresh Token đã bị revoked:
 | | `api/auth.routes.js` |
 | | `middleware/auth.js` |
 | | `middleware/authorize.js` |
-| **CSDL** | `database/)1_CSDL_Admin.sql` (Role, Account, User) |
-| | `database/)2_create_refreshtoken_table.sql` (RefreshToken) |
+| **CSDL** | `database/FlowMoney_Schema.sql` (bảng `role`, `account`, `user`, `refreshtoken`) |
 
 ### 7.2 A2 — Category Management
 
@@ -2570,6 +2570,7 @@ Bắt buộc phải cấu hình đầy đủ các biến môi trường thiết 
 - **1. Chuyển đổi Mô hình Danh mục Mẫu (Template & Cloned Model)**:
   - **Nguyên lý:** Toàn bộ danh mục mặc định hệ thống (`is_default = true`) đóng vai trò là **Bộ khung mẫu (Template)** chuẩn do Admin quản lý.
   - **Cấp phát cho người dùng:** Khi người dùng đăng ký mới, Client-app gọi API `GET /api/sync/default-categories` để lấy danh sách template, sau đó tự sinh 1 bộ danh mục cá nhân tương ứng (`is_default = false`, `create_by = idaccount`, UUID riêng) lưu vào SQLite cục bộ và đồng bộ lên Backend qua `POST /api/sync/push`. Backend không tự động tạo danh mục cho người dùng.
+  - **Cập nhật 2026-11-17 (thay đoạn trên):** Backend tạo bản danh mục riêng cho **mọi** tài khoản lúc tạo tài khoản (đăng ký, quản trị do Admin tạo), cùng giao tác (`modules/account/personal-categories.js`). `/api/sync/pull` không còn trả hàng `is_default = true`; Admin sửa khuôn chỉ áp cho tài khoản tạo sau thay đổi, không phát `sync.completed` tới máy người dùng. Tài khoản cũ bù bằng `scripts/bu_danh_muc_ca_nhan.js`. Xem `docs/progress/Backend.md` mục 30.
   - **Gỡ bỏ trigger kiểm tra chéo (`trg_category_name_cross_default`)**: Người dùng được phép sở hữu danh mục cá nhân trùng tên với danh mục mẫu hệ thống. File migration `src/Backend/database/5_Drop_Cross_Default_Category_Trigger.sql` đã gỡ bỏ trigger và function kiểm tra chéo.
   - **Tái xác lập 2 Partial Unique Indexes chuẩn hóa NFC & case-insensitive**:
     - `uq_category_owner_name`: `UNIQUE ("Create_by", lower(regexp_replace(btrim(normalize("NameCategory", NFC)), '\s+', ' ', 'g')))` WHERE `Is_default = FALSE AND Delete_at IS NULL`.
