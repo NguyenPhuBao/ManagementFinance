@@ -51,7 +51,7 @@ ChotTong chotTongQuet({required double? luat, required int? ai, required String 
   // Số luật đứng một mình: không có số mô hình (Basic, biên lai, Huỷ pha AI), hoặc số mô hình đã bị bỏ.
   if (luat == null) return const ChotTong();
   final mon = _monLonNhatTrenTong(vanBan);
-  if (mon != null && luat < mon) return const ChotTong();
+  if (mon != null && luat < mon) return _suaTong(vanBan, luat.round(), mon);
   final gan = _soGanNhat(vanBan, luat);
   if (gan != null) return ChotTong(luaChon: [luat, gan.toDouble()]);
   return ChotTong(soTien: luat);
@@ -91,6 +91,73 @@ double? _monLonNhatTrenTong(String vanBan) {
     if (v != null && v > 0 && (m == null || v > m)) m = v;
   }
   return m;
+}
+
+/// Dòng CHỈ có số tiền (kèm đơn vị) — OCR hay tách số khỏi nhãn của nó sang dòng trên / dưới.
+final RegExp _chiSo = RegExp(r'^[\d.,\s]+(đ|d|vnd|₫)?$', caseSensitive: false);
+
+/// Dấu hiệu tờ có GIẢM GIÁ — khi ấy tổng các món / tạm tính là giá GỐC, không phải số phải trả.
+final RegExp _giamGia = RegExp(r'\b(giam gia|chiet khau|km|khuyen mai|voucher|discount|uu dai)\b');
+
+/// Số trên dòng [i] (đọc như bộ tìm tổng); dòng không có số thì lấy dòng CHỈ có số ngay trên, rồi ngay dưới.
+int? _soCuaDong(List<String> dong, int i) {
+  final ngay = tienTrenDongHoaDon(dong[i]);
+  if (ngay.isNotEmpty) return ngay.reduce((a, b) => a > b ? a : b);
+  for (final j in [i - 1, i + 1]) {
+    if (j < 0 || j >= dong.length || !_chiSo.hasMatch(dong[j])) continue;
+    final s = tienTrenDongHoaDon(dong[j]);
+    if (s.isNotEmpty) return s.reduce((a, b) => a > b ? a : b);
+  }
+  return null;
+}
+
+/// Lưới A mở rộng (người dùng duyệt 2026-12-11): số trên dòng tổng NHỎ HƠN một món phía trên là đọc hỏng (Lotteria máy
+/// ảo: *"long cong 9, 000"*, tổng thật 99.000). Thay vì để trống ngay, tìm ỨNG VIÊN không nhỏ hơn món lớn nhất — số trên
+/// dòng CHỈ có số sát dòng tổng, hoặc số trên tờ khác số hỏng đúng MỘT chữ số (cùng phép với số mô hình, lưới C) — rồi
+/// KIỂM CHÉO với một nguồn độc lập trên tờ:
+/// - tờ KHÔNG có dấu hiệu giảm giá: khớp tổng các món ([docMonHang]) hoặc tạm tính → điền sẵn;
+/// - tờ CÓ dấu hiệu giảm giá: tổng các món / tạm tính là giá GỐC, nên chỉ khớp *tạm tính − giảm giá* mới điền — điền
+///   theo tổng các món ở đây là điền sai số tiền giảm mà không hỏi (kiểu lỗi G101);
+/// - không khớp: ô trống, ứng viên thành chip. Không ứng viên: ô trống như lưới A cũ.
+ChotTong _suaTong(String vanBan, int hong, double mon) {
+  final dong = [for (final d in vanBan.split('\n')) if (d.trim().isNotEmpty) d.trim()];
+  final bo = [for (final d in dong) boDauHoaDon(d)];
+  final dau = docHoaDonTuChu(vanBan).dongTong;
+
+  final ungVien = <int>{};
+  if (dau != null) {
+    for (var j = dau - 1; j <= dau + 2; j++) {
+      if (j < 0 || j >= dong.length || !_chiSo.hasMatch(dong[j])) continue;
+      ungVien.addAll(tienTrenDongHoaDon(dong[j]));
+    }
+  }
+  for (var i = 0; i < dong.length; i++) {
+    if (kNhanLoaiHoaDon.any(bo[i].contains) && !_giamGia.hasMatch(bo[i])) continue;
+    for (final v in tienTrenDongHoaDon(dong[i])) {
+      if (_lechMotChuSo(hong, v)) ungVien.add(v);
+    }
+  }
+  ungVien.removeWhere((v) => v < mon);
+  if (ungVien.isEmpty) return const ChotTong();
+
+  final cacMon = docMonHang(vanBan);
+  final coGiam = bo.any(_giamGia.hasMatch) || cacMon.any((m) => m.soTien < 0);
+  int? tamTinh;
+  int? giam;
+  for (var i = 0; i < dong.length; i++) {
+    if (tamTinh == null && RegExp(r'\b(tam tinh|subtotal|sub total)\b').hasMatch(bo[i])) tamTinh = _soCuaDong(dong, i);
+    if (giam == null && _giamGia.hasMatch(bo[i])) giam = _soCuaDong(dong, i);
+  }
+  final dich = <int>{
+    if (!coGiam) ...[
+      if (cacMon.isNotEmpty) cacMon.fold<double>(0, (s, m) => s + m.soTien).round(),
+      if (tamTinh != null) tamTinh,
+    ],
+    if (coGiam && tamTinh != null && giam != null) tamTinh - giam,
+  };
+  final khop = ungVien.where(dich.contains).toList();
+  if (khop.length == 1) return ChotTong(soTien: khop.single.toDouble());
+  return ChotTong(luaChon: [for (final v in ungVien.toList()..sort((a, b) => b.compareTo(a))) v.toDouble()]);
 }
 
 /// Số trên tờ KHÁC số luật mà lệch ≤ [kLechTongToiDa] — gần nhất (hoà thì số đứng trước). Bỏ dòng nhãn loại: tiền

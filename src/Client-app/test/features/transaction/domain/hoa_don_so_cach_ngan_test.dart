@@ -61,15 +61,16 @@ void main() {
       expect(tienTrenDongHoaDon('Ban 12 000'), isEmpty, reason: 'không có dấu ngăn nghìn thì không nối (giữ luật cũ)');
     });
 
-    test('Lotteria máy ảo: tổng 99.000', () {
-      expect(docHoaDonTuChu(kLotteriaMayAo).tong, 99000);
+    // Số luật thô là 9.000 (nhãn "long cong 9, 000", số cụt) — số trên form do `chotTongQuet` sửa (`hoa_don_sua_tong_test`).
+    test('Lotteria máy ảo: form điền 99.000', () {
+      final kq = docHoaDonTuChu(kLotteriaMayAo);
+      expect(chotTongQuet(luat: kq.tong?.toDouble(), ai: null, vanBan: kLotteriaMayAo).soTien, 99000);
     });
 
-    test('Lotteria mọi 99,000 dính dấu cách: tổng vẫn 99.000 (trước: 15.000 — số lớn nhất viết liền)', () {
+    test('Lotteria mọi 99,000 dính dấu cách: form vẫn điền 99.000 (trước: 15.000 — số lớn nhất viết liền)', () {
       final kq = docHoaDonTuChu(kLotteriaMoiSoCach);
-      expect(kq.tong, 99000, reason: 'lỗi người dùng báo 2026-12-11: ra 12.000 / 30.000');
       final c = chotTongQuet(luat: kq.tong?.toDouble(), ai: null, vanBan: kLotteriaMoiSoCach);
-      expect(c.soTien, 99000, reason: 'Basic (không Gemma) phải điền sẵn 99.000');
+      expect(c.soTien, 99000, reason: 'lỗi người dùng báo 2026-12-11: ra 12.000 / 30.000; Basic phải điền sẵn 99.000');
     });
 
     test('Premium: Gemma đọc 99.000 dính dấu cách vẫn là số có trên ảnh', () {

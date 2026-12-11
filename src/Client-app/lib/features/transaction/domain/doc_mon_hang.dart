@@ -19,6 +19,7 @@ final List<RegExp> kNhanDungMon = [
   ])
     RegExp('\\b$n\\b'),
   kNhanTongDocNham,
+  kTongCongDocNham,
 ];
 
 /// Dòng bỏ qua khi đọc món: tiền khách đưa / thối lại… Giảm giá và chiết khấu KHÔNG bỏ — trong vùng món chúng là món

@@ -100,7 +100,12 @@ final RegExp kNhanTongDocNham = RegExp(r'\bt(?!a)[a-z]?ng\b');
 ///
 /// Từ đọc nhầm được thay bằng *"tong"* TRƯỚC khi so, nên nó xếp đúng hạng ở mọi nhãn ghép (Realme 2026-10-08, ÙA TEA:
 /// *"Téng tiên: 217.500"* là *"Tổng tiền"*, phải thắng *"Thành tiền: 246.000"* trước chiết khấu).
-int hangNhanTong(String bo) => kNhanTongHoaDon.indexWhere(bo.replaceAll(kNhanTongDocNham, 'tong').contains);
+int hangNhanTong(String bo) => kNhanTongHoaDon
+    .indexWhere(bo.replaceAll(kTongCongDocNham, 'tong cong').replaceAll(kNhanTongDocNham, 'tong').contains);
+
+/// *"Tổng cộng"* mà OCR đọc chữ T thành *l* / *i* (*"long cong 9, 000"* — Lotteria, máy ảo 2026-12-11). Chỉ nhận khi đi
+/// LIỀN *cong*: *"long"* đứng một mình là chữ thật (*Long An*, *bánh long*).
+final RegExp kTongCongDocNham = RegExp(r'\b[il]ong cong\b');
 
 final RegExp _ngay = RegExp(r'\b(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{4}|\d{2})\b');
 final RegExp _gio = RegExp(r'\b(\d{1,2}):(\d{2})(?::\d{2})?(?:\s?([AaPp])[Mm]\b|\b)');

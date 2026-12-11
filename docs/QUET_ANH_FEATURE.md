@@ -25,7 +25,9 @@
 > ✅ **Số OCR chèn dấu cách sau dấu ngăn nghìn (2026-12-11, mở chốt mã đích danh)** — người dùng báo tờ Lotteria 99.000
 > quét ra 12.000 / 30.000. Chữ `/quet` thật (máy ảo, logcat): mọi số in *"30, 000"*, *"99, 000"*, nhãn *"long cong 9, 000"*;
 > luật bỏ hết số có dấu cách nên lấy số lớn nhất còn viết liền. Sửa: `noiNganCach` (chốt 4c), test
-> `hoa_don_so_cach_ngan_test.dart`. Nhãn *"long cong"* (T đọc thành l) CỐ Ý chưa nhận — dòng ấy mang số cụt 9.000.
+> `hoa_don_so_cach_ngan_test.dart`. Cùng ngày, lượt hai (người dùng duyệt): nhận nhãn *"long cong"* + lưới A mở rộng —
+> số tổng nhỏ hơn món thì tìm ứng viên quanh nhãn rồi kiểm chéo với tổng các món / tạm tính, tờ có giảm giá chỉ với
+> *tạm tính − giảm giá* (chốt 4d, test `hoa_don_sua_tong_test.dart`).
 > ✅ **AI làm chính đã nối (2026-10-08 tối, mã + test)**: hoá đơn + Premium → Gemma NHÌN
 > ẢNH đọc món + tổng (`DocAnhBangGemma`), luật đọc phần còn lại; số chốt bằng `chotTongQuet` — khớp → điền, lệch → ô
 > trống + hai chip trên form. Đường cũ *"AI đọc chữ OCR"* (`DocAnhBangAi`, `lapTuAi`) **đã bỏ**.
@@ -111,8 +113,13 @@ Không đọc ra chữ / số tiền → form vẫn mở + toast *"Chưa đọc 
    (`_dongTien`, kể cả dòng số NGAY TRÊN nhãn), bộ đọc món (`docMonHang`, `tienCuoiDong` — tách token theo dấu cách nên
    *"12,"* và *"000"* thành hai token), và phép xét số AI *có trên ảnh* của `chotTongQuet`. Thiếu một chỗ là chỗ ấy mất số
    im lặng (lưới A không thấy món, số Gemma đúng bị coi là không in trên ảnh). Số liền không dấu (*"12 000"*) KHÔNG nối.
-   Nhãn *"long cong"* (OCR đọc T thành l) chưa nhận: trên tờ ấy dòng nhãn mang số cụt *"9, 000"* — nhận nhãn là điền 9.000
-   (lưới A làm ô trống), trong khi không nhãn thì số lớn nhất 99.000 đúng; *long* còn là chữ thật (*Long An*).
+4d. ⚠️ **Nhãn *"long cong"* + lưới A mở rộng** (2026-12-11, người dùng duyệt): OCR đọc *"Tổng cộng"* thành *"long cong
+   9, 000"* (T → l, mất một số 9). `kTongCongDocNham` chỉ nhận *[il]ong* khi đi LIỀN *cong* (*Long An* không bị nhận). Số
+   trên dòng tổng nhỏ hơn món lớn nhất → `_suaTong` (`chot_tong_quet.dart`): ứng viên ≥ món lớn nhất là số trên dòng CHỈ
+   có số sát nhãn, hoặc số khác số hỏng đúng một chữ số; điền sẵn khi khớp tổng các món / tạm tính, NHƯNG tờ có dấu
+   hiệu giảm giá (giảm giá, chiết khấu, KM, khuyến mãi, voucher, món âm) chỉ được khớp *tạm tính − giảm giá* — tổng các
+   món là giá gốc, khớp nó là điền sai số tiền giảm không hỏi. Không khớp → ô trống + chip; không ứng viên → ô trống.
+   Bộ hồi quy 18 tờ thật không đổi kết quả.
 4b. ⚠️ **`docAnh` KHÔNG đóng mô hình sau khi đọc** — OnePlus 13R (Adreno, GPU) 2026-10-08 **sập native** (SIGSEGV
    `gl_release_context` ← `LiteRtDestroyEnvironment`) ở lần ĐÓNG thứ hai trong một tiến trình: quét 1 nạp bản ảnh rồi
    đóng → chọn danh mục nạp bản chữ → quét 2 đóng bản chữ → sập. Nay bản có ảnh được GIỮ, phiên chữ (chọn danh mục,
