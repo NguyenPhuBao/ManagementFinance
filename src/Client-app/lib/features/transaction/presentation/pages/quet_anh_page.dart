@@ -451,12 +451,21 @@ class _QuetAnhPageState extends State<QuetAnhPage> {
     final g = _docGemma;
     if (van.trim().isNotEmpty && kq.loai == LoaiAnhQuet.hoaDon && g != null && duong != null && _laPremium) {
       setState(() => _pha = _Pha.ai);
+      // Số luật tự đứng được thì bỏ lượt Gemma nhìn ảnh (18–38 s CPU) — chỉ còn lượt chọn danh mục (người dùng chọn
+      // 2026-12-11, `boQuaAiNhinAnh`).
+      final boNhin = boQuaAiNhinAnh(luat: kq.soTien, vanBan: van);
+      if (kDebugMode) {
+        // ignore: avoid_print
+        print('[Quet][AI] nhin_anh=${boNhin ? 'bo' : 'chay'}');
+      }
       // Đọc ĐỒNG BỘ: ảnh đã thu về rộng ≤ 1280 (vài trăm KB); I/O bất đồng bộ không chạy dưới FakeAsync của widget
       // test (cùng lý do `KhoBienLai.xoa`).
-      final a = await Future.any([
-        g.doc(File(duong).readAsBytesSync()),
-        _tinHuyAi.future.then<KetQuaGemmaAnh?>((_) => null),
-      ]);
+      final a = boNhin
+          ? null
+          : await Future.any([
+              g.doc(File(duong).readAsBytesSync()),
+              _tinHuyAi.future.then<KetQuaGemmaAnh?>((_) => null),
+            ]);
       tongAi = a?.tong;
       final hoiDm = _docDanhMuc;
       if (hoiDm != null && !_huyAi && mounted) {

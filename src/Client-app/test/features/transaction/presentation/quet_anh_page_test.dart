@@ -103,6 +103,10 @@ const _hoaDon = [
   'TONG CONG 165.000',
 ];
 
+/// Như [_hoaDon] nhưng có dòng VAT in 165.050 (lệch ≤ 1% so với tổng — lưới B): số luật KHÔNG tự đứng được, nên Gemma
+/// vẫn nhìn ảnh (`boQuaAiNhinAnh`, 2026-12-11). Tờ [_hoaDon] thì luật tự đứng — Gemma không nhìn ảnh.
+const _hoaDonCanAi = [..._hoaDon, 'VAT 8% 165.050 12.226'];
+
 const _bienLai = ['Giao dịch thành công', 'Số tiền 150.000 VND', 'Thời gian 02/10/2026 18:45'];
 
 void main() {
@@ -200,11 +204,11 @@ void main() {
     expect((await kho.docMon(ten)).map((m) => m.soTien), [120000, 45000]);
   });
 
-  testWidgets('⭐ hoá đơn + Premium → Gemma MỘT lần dù luật đã đủ, "Đang đọc bằng AI…" lúc chờ; khớp luật → điền, ai=1',
+  testWidgets('⭐ hoá đơn + Premium, số luật cần kiểm → Gemma MỘT lần, "Đang đọc bằng AI…" lúc chờ; khớp luật → điền, ai=1',
       (tester) async {
     final c = Completer<KetQuaGemmaAnh?>();
     final g = _GemmaGia(null, cho: c);
-    await mo(tester, docChu: _DocChuGia(_hoaDon), gemma: g);
+    await mo(tester, docChu: _DocChuGia(_hoaDonCanAi), gemma: g);
     await cho(tester);
     expect(find.text('Đang đọc bằng AI…'), findsOneWidget);
     c.complete(const KetQuaGemmaAnh(tong: 165000));
@@ -218,7 +222,7 @@ void main() {
 
   testWidgets('⭐ Gemma ra một số CÓ trên ảnh nhưng lệch luật > 1% → không amount, hai chip (AI trước), ai=1',
       (tester) async {
-    await mo(tester, docChu: _DocChuGia(_hoaDon), gemma: _GemmaGia(const KetQuaGemmaAnh(tong: 120000)));
+    await mo(tester, docChu: _DocChuGia(_hoaDonCanAi), gemma: _GemmaGia(const KetQuaGemmaAnh(tong: 120000)));
     await cho(tester);
     final u = form()!;
     expect(u.queryParameters.containsKey('amount'), isFalse);
@@ -226,12 +230,29 @@ void main() {
     expect(u.queryParameters['ai'], '1');
   });
 
-  testWidgets('Gemma ra số KHÔNG in trên ảnh → bỏ, số luật, không ai=1, không chip', (tester) async {
-    await mo(tester, docChu: _DocChuGia(_hoaDon), gemma: _GemmaGia(const KetQuaGemmaAnh(tong: 83500)));
+  testWidgets('Gemma ra số KHÔNG in trên ảnh → bỏ, về kết quả luật (hai chip của OCR), không ai=1', (tester) async {
+    await mo(tester, docChu: _DocChuGia(_hoaDonCanAi), gemma: _GemmaGia(const KetQuaGemmaAnh(tong: 83500)));
     await cho(tester);
     final u = form()!;
-    expect(u.queryParameters['amount'], '165000');
+    expect(u.queryParameters.containsKey('amount'), isFalse);
+    expect(u.queryParameters['chon'], '165000,165050');
     expect(u.queryParameters.containsKey('ai'), isFalse);
+  });
+
+  // 2026-12-11 (người dùng chọn — quét 25–30 s trên OnePlus): số luật tự đứng được thì KHÔNG gọi Gemma nhìn ảnh; lượt
+  // chọn danh mục vẫn chạy, với món LUẬT đọc.
+  testWidgets('⭐ Premium, số luật tự đứng được → KHÔNG gọi Gemma nhìn ảnh; điền số luật; vẫn hỏi danh mục (món luật)',
+      (tester) async {
+    final g = _GemmaGia(const KetQuaGemmaAnh(tong: 165000));
+    final dm = _DanhMucGia('Mua sắm');
+    await mo(tester, docChu: _DocChuGia(_hoaDon), gemma: g, danhMuc: dm);
+    await cho(tester);
+    expect(g.soLanDoc, 0);
+    expect(dm.daHoi.single.mon, ['OMO 3KG', 'GIAY VS']);
+    final u = form()!;
+    expect(u.queryParameters['amount'], '165000');
+    expect(u.queryParameters['dm'], 'Mua sắm');
+    expect(u.queryParameters['ai'], '1', reason: 'danh mục do AI chọn');
     expect(u.queryParameters.containsKey('chon'), isFalse);
   });
 
@@ -298,7 +319,7 @@ void main() {
   testWidgets('⭐ hoá đơn + Premium → Gemma lần hai chọn danh mục từ cửa hàng + MÓN Gemma đọc; query dm', (tester) async {
     final dm = _DanhMucGia('Ăn uống');
     await mo(tester,
-        docChu: _DocChuGia(_hoaDon),
+        docChu: _DocChuGia(_hoaDonCanAi),
         gemma: _GemmaGia(const KetQuaGemmaAnh(tong: 165000, mon: [(ten: 'OMO 3KG', soTien: 120000)])),
         danhMuc: dm);
     await cho(tester);
@@ -310,7 +331,7 @@ void main() {
 
   testWidgets('Gemma ảnh không đọc ra món → dùng món LUẬT đọc cho câu hỏi danh mục', (tester) async {
     final dm = _DanhMucGia(null);
-    await mo(tester, docChu: _DocChuGia(_hoaDon), gemma: _GemmaGia(null), danhMuc: dm);
+    await mo(tester, docChu: _DocChuGia(_hoaDonCanAi), gemma: _GemmaGia(null), danhMuc: dm);
     await cho(tester);
     expect(dm.daHoi.single.mon, ['OMO 3KG', 'GIAY VS']);
     expect(form()!.queryParameters.containsKey('dm'), isFalse);
@@ -375,14 +396,14 @@ void main() {
     final c = Completer<KetQuaGemmaAnh?>();
     final g = _GemmaGia(null, cho: c);
     final dmHuy = _DanhMucGia('Ăn uống');
-    await mo(tester, docChu: _DocChuGia(_hoaDon), gemma: g, danhMuc: dmHuy);
+    await mo(tester, docChu: _DocChuGia(_hoaDonCanAi), gemma: g, danhMuc: dmHuy);
     await cho(tester);
     await tester.tap(find.byKey(const Key('quet-huy')));
     await cho(tester);
     expect(g.soLanHuy, 1);
     expect(dmHuy.daHoi, isEmpty, reason: 'đã Huỷ — không gọi mô hình lần hai');
     final u = form()!;
-    expect(u.queryParameters['amount'], '165000');
+    expect(u.queryParameters['chon'], '165000,165050');
     expect(u.queryParameters.containsKey('ai'), isFalse);
   });
 
@@ -393,7 +414,7 @@ void main() {
     final c = Completer<KetQuaGemmaAnh?>();
     final g = _GemmaGia(null, cho: c, ngatNgay: false);
     final dm = _DanhMucGia('Ăn uống');
-    await mo(tester, docChu: _DocChuGia(_hoaDon), gemma: g, danhMuc: dm);
+    await mo(tester, docChu: _DocChuGia(_hoaDonCanAi), gemma: g, danhMuc: dm);
     await cho(tester);
     expect(find.text('Đang đọc bằng AI…'), findsOneWidget, reason: 'tiền đề: đang ở pha AI');
     await tester.tap(find.byKey(const Key('quet-huy')));
@@ -401,12 +422,12 @@ void main() {
     expect(g.soLanHuy, 1);
     final u = form();
     expect(u, isNotNull, reason: 'không chờ lượt native về mới mở form');
-    expect(u!.queryParameters['amount'], '165000');
+    expect(u!.queryParameters['chon'], '165000,165050');
     expect(u.queryParameters.containsKey('ai'), isFalse);
     expect(dm.daHoi, isEmpty);
     c.complete(const KetQuaGemmaAnh(tong: 999000));
     await cho(tester);
-    expect(form()!.queryParameters['amount'], '165000', reason: 'kết quả về muộn không đụng form');
+    expect(form()!.queryParameters['chon'], '165000,165050', reason: 'kết quả về muộn không đụng form');
     expect(dm.daHoi, isEmpty, reason: 'lượt về muộn không mở lượt chọn danh mục');
   });
 
@@ -416,7 +437,7 @@ void main() {
   testWidgets('⭐ màn khác đè lên lúc đang đọc → form mở TRÊN màn ấy (không thay nó); quay về tới /quet thì nó tự đóng',
       (tester) async {
     final c = Completer<KetQuaGemmaAnh?>();
-    final router = await mo(tester, docChu: _DocChuGia(_hoaDon), gemma: _GemmaGia(null, cho: c));
+    final router = await mo(tester, docChu: _DocChuGia(_hoaDonCanAi), gemma: _GemmaGia(null, cho: c));
     await cho(tester);
     expect(find.text('Đang đọc bằng AI…'), findsOneWidget);
     unawaited(router.push('/khac'));

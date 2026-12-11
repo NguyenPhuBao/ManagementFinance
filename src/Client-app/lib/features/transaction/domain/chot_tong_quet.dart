@@ -57,6 +57,17 @@ ChotTong chotTongQuet({required double? luat, required int? ai, required String 
   return ChotTong(soTien: luat);
 }
 
+/// Màn Quét BỎ lượt Gemma nhìn ảnh khi số tổng của LUẬT tự đứng được: phép chốt không có số mô hình ([chotTongQuet] với
+/// `ai: null`) điền đúng số ấy — không lưới A (nhỏ hơn một món), không lưới B (có số khác lệch ≤ 1%), không sửa tổng.
+/// Còn lại (luật không ra số, hoặc phải hỏi chip / để trống) thì Gemma vẫn nhìn ảnh như cũ.
+///
+/// Người dùng chọn 2026-12-11 (quét mất 25–30 s trên OnePlus; Gemma nhìn ảnh 18–38 s CPU), bản "rộng" sau khi đo: trên 33
+/// lượt chữ OCR thật (15 tờ 08/10 + 18 lượt `/quet` 21/10) hàm trả `true` 30 lần và cả 30 đều đúng đáp án; bản chỉ bỏ AI
+/// khi tổng khớp tổng các món chỉ được 6/33 vì OCR đọc dòng món hay sai. Đã biết: R15 trừ điểm điền *Tổng tiền* 32.160
+/// thay vì 30.000 thực trả — Gemma lượt 21/10 cũng không đọc ra 30.000 (`bo_qua_ai_nhin_anh_test`).
+bool boQuaAiNhinAnh({required double? luat, required String vanBan}) =>
+    luat != null && chotTongQuet(luat: luat, ai: null, vanBan: vanBan).soTien == luat;
+
 /// Khác nhau đúng một chữ số: thay một chữ số (cùng độ dài), hoặc thêm / bớt một chữ số.
 bool _lechMotChuSo(int a, int b) {
   final x = '$a', y = '$b';

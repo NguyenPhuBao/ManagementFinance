@@ -28,6 +28,12 @@
 > `hoa_don_so_cach_ngan_test.dart`. Cùng ngày, lượt hai (người dùng duyệt): nhận nhãn *"long cong"* + lưới A mở rộng —
 > số tổng nhỏ hơn món thì tìm ứng viên quanh nhãn rồi kiểm chéo với tổng các món / tạm tính, tờ có giảm giá chỉ với
 > *tạm tính − giảm giá* (chốt 4d, test `hoa_don_sua_tong_test.dart`).
+> ✅ **Bỏ lượt Gemma nhìn ảnh khi số luật tự đứng được (2026-12-11, người dùng chọn)** — quét mất 25–30 s trên OnePlus.
+> `boQuaAiNhinAnh` (`chot_tong_quet.dart`): phép chốt không có số mô hình điền đúng số luật (không lưới A / B, không sửa
+> tổng) → không gọi `DocAnhBangGemma`, chỉ còn lượt chọn danh mục (món luật). Người dùng chọn bản "rộng" sau khi đo trên 33
+> lượt chữ OCR thật: 30 lượt bỏ được AI, cả 30 đúng đáp án; bản chỉ bỏ khi tổng khớp tổng các món chỉ được 6 / 33. Đã biết:
+> R15 trừ điểm điền *Tổng tiền* 32.160 thay vì 30.000 thực trả. Test `bo_qua_ai_nhin_anh_test.dart` + ca mới ở
+> `quet_anh_page_test.dart`; logcat bản debug `[Quet][AI] nhin_anh=bo|chay`. **Chưa đo thời gian trên máy thật.**
 > ✅ **AI làm chính đã nối (2026-10-08 tối, mã + test)**: hoá đơn + Premium → Gemma NHÌN
 > ẢNH đọc món + tổng (`DocAnhBangGemma`), luật đọc phần còn lại; số chốt bằng `chotTongQuet` — khớp → điền, lệch → ô
 > trống + hai chip trên form. Đường cũ *"AI đọc chữ OCR"* (`DocAnhBangAi`, `lapTuAi`) **đã bỏ**.
@@ -44,7 +50,8 @@ hệ thống, `maxWidth 1280`) → màn `/quet` *"Đang đọc ảnh…"* (`Quet
    hoá đơn (`docHoaDonTuChu` + `docMonHang`) hoặc biên lai (`docBienLai`).
 3. **Hoá đơn** + **Premium** + mô hình + công tắc AI → *"Đang đọc bằng AI…"*: `DocAnhBangGemma` (Gemma nhìn ảnh,
    câu hỏi `kPromptMonTong` — chỉ món + tổng). Biên lai chỉ luật (Gemma chưa đo biên lai). Gemma CPU (Mali) 21–42 s / ảnh,
-   GPU 4–11 s; trần 90 s.
+   GPU 4–11 s; trần 90 s. **Từ 2026-12-11 bỏ lượt nhìn ảnh khi số luật tự đứng được** (`boQuaAiNhinAnh` — phép chốt
+   không số mô hình điền đúng số luật); màn vẫn ở *"Đang đọc bằng AI…"* cho lượt chọn danh mục.
 3b. **Mọi hoá đơn** (cả Basic, cả Huỷ pha AI — `ai: null`) → `chotTongQuet(luat, ai, vanBan)` (G101, 2026-10-21):
    - Số AI chỉ dùng khi có in trên ảnh, hoặc khác số luật đúng một chữ số — thay, **thêm hoặc bớt** một chữ số (lưới C).
      Khớp ≤ 1% → điền số AI; lệch → ô trống + query `chon=<AI>,<luật>`.
