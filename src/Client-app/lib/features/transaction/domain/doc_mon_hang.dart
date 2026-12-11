@@ -66,7 +66,7 @@ List<String> _boMaThue(List<String> tok) {
 
 /// Số THÀNH TIỀN của một dòng theo đúng luật đọc món: số có ngăn nghìn cuối dòng, sau khi bỏ mã thuế; âm khi in `-`.
 /// `null` khi dòng không kết thúc bằng số tiền. `chotTongQuet` dùng để xét tổng có nhỏ hơn một dòng món không (G101).
-double? tienCuoiDong(String dong) => _tienCuoi(_boMaThue(dong.trim().split(RegExp(r'\s+'))));
+double? tienCuoiDong(String dong) => _tienCuoi(_boMaThue(noiNganCach(dong.trim()).split(RegExp(r'\s+'))));
 
 double? _tienCuoi(List<String> tok) {
   if (tok.isEmpty || !_tienNgan.hasMatch(tok.last)) return null;
@@ -88,7 +88,8 @@ String _tenTu(List<String> tok) {
 }
 
 List<MonHang> docMonHang(String vanBan) {
-  final dong = [for (final d in vanBan.split('\n')) d.trim()].where((d) => d.isNotEmpty).toList();
+  // *"30, 000"* (OCR chèn dấu cách sau dấu ngăn nghìn) phải là MỘT token số, không thì món không có thành tiền.
+  final dong = [for (final d in vanBan.split('\n')) noiNganCach(d.trim())].where((d) => d.isNotEmpty).toList();
   final ds = <MonHang>[];
   for (var i = 0; i < dong.length; i++) {
     final bo = boDauHoaDon(dong[i]);

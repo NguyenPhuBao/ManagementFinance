@@ -18,7 +18,6 @@
 ///   bị đọc nhầm: hai chip (R08: *Tổng 75,706* · dòng VAT *75,700*).
 library;
 
-import '../../../core/ocr/so_tien_tren_anh.dart';
 import 'doc_hoa_don.dart';
 import 'doc_mon_hang.dart';
 
@@ -36,7 +35,8 @@ class ChotTong {
 const double kLechTongToiDa = 0.01;
 
 ChotTong chotTongQuet({required double? luat, required int? ai, required String vanBan}) {
-  final aiCo = ai != null && vanBan.split('\n').expand(tienTrenDong).contains(ai);
+  // Đọc như bộ tìm tổng (`tienTrenDongHoaDon`): *"99, 000"* OCR chèn dấu cách vẫn là số 99.000 có trên ảnh.
+  final aiCo = ai != null && vanBan.split('\n').expand(tienTrenDongHoaDon).contains(ai);
   // Khác đúng MỘT chữ số với số LUẬT đọc ra: OCR có thể đọc nhầm chính số tổng mà mô hình đọc đúng (OnePlus 2026-10-08:
   // MAXIDI in 75.700, OCR ra 75.706; Realme 2026-10-21: in 72.127, OCR mất chữ 7). So với số luật chứ không với mọi số
   // trên ảnh — Gemma CPU ra 17.800 cho tờ có món 19.800 (Realme), "gần" một dòng món không chứng minh gì.

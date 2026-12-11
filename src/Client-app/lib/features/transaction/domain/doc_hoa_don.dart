@@ -167,12 +167,22 @@ String? _docGio(String vanBan) {
   return null;
 }
 
-/// Dòng đưa cho bộ tìm số tiền: bỏ ngày / giờ (*"20/08/2026 16:43 Thành Tiền"* của Pharmacity từng cho tổng 2026), và
-/// chữ *O* dính sau chữ số là số 0 OCR đọc nhầm (*"300,24O"*, Dookki).
-String _dongTien(String d) => d
+/// Dấu ngăn nghìn mà OCR chèn một dấu cách phía sau (*"30, 000"*, *"99, 000"* — hoá đơn nhiệt Lotteria, máy ảo
+/// 2026-12-11): sau dấu cách là ĐÚNG ba chữ số đứng riêng.
+final RegExp _nganCoCach = RegExp(r'(?<=\d)([.,]) (?=\d{3}(?!\d))');
+
+/// Nối lại số bị OCR chèn dấu cách sau dấu ngăn nghìn: *"30, 000"* → *"30,000"*. Thiếu bước này cả số tổng lẫn mọi
+/// dòng món bị bỏ, và luật lấy số lớn nhất còn viết liền (người dùng báo 2026-12-11: tờ 99.000 ra 12.000 / 30.000).
+/// Dùng chung cho bộ tìm tổng và bộ đọc món (`doc_mon_hang.dart`).
+String noiNganCach(String d) => d.replaceAllMapped(_nganCoCach, (m) => m[1]!);
+
+/// Dòng đưa cho bộ tìm số tiền: bỏ ngày / giờ (*"20/08/2026 16:43 Thành Tiền"* của Pharmacity từng cho tổng 2026),
+/// chữ *O* dính sau chữ số là số 0 OCR đọc nhầm (*"300,24O"*, Dookki), và dấu cách OCR chèn sau dấu ngăn nghìn
+/// ([noiNganCach]).
+String _dongTien(String d) => noiNganCach(d
     .replaceAll(_ngay, ' ')
     .replaceAll(_gio, ' ')
-    .replaceAllMapped(RegExp(r'(?<=\d)[Oo](?![A-Za-z])'), (_) => '0');
+    .replaceAllMapped(RegExp(r'(?<=\d)[Oo](?![A-Za-z])'), (_) => '0'));
 
 /// Số tiền trên một dòng hoá đơn, đọc như bộ tìm tổng đọc: đã bỏ ngày / giờ, chữ *O* dính sau chữ số là số 0.
 List<int> tienTrenDongHoaDon(String dong) => tienTrenDong(_dongTien(dong));
@@ -206,7 +216,7 @@ KetQuaHoaDon docHoaDonTuChu(String vanBan) {
     // Nhãn không có số: dòng TRÊN chỉ có số thắng dòng dưới (BHX, MAXIDI in số cao hơn nhãn một chút; dòng dưới là
     // dòng kế — điểm, chuyển khoản — Realme 2026-10-08).
     if (tien.isEmpty && i > 0 && _chiSoTien.hasMatch(dong[i - 1])) {
-      tien = tienTrenDong(dong[i - 1]);
+      tien = tienTrenDong(noiNganCach(dong[i - 1]));
       nguon = '${dong[i - 1]} ⏎ ${dong[i]}';
       dau = i - 1;
     }

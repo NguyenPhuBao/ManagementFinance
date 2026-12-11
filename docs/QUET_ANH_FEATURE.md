@@ -22,6 +22,10 @@
 > sang form ngay + lời gọi mô hình kế tiếp chờ lượt đọc ảnh cũ (13). ✅ **Đo Realme (CPU) 2026-10-22 tối, cả ba đạt**: N01
 > chụp lại → 398.800 · *ỦA TEA* · 14/10 **14:07**; R01 → *STARBUCKS*; Huỷ pha AI → form ngay, lượt Quét kế tiếp **chờ** lượt
 > cũ rồi chạy (chốt 13). Lần chụp N01 đầu dính dòng rác *"card n"* ở mép ảnh → ghi chú *"card n"* — **G105**, ✅ sửa cùng tối (chốt 12).
+> ✅ **Số OCR chèn dấu cách sau dấu ngăn nghìn (2026-12-11, mở chốt mã đích danh)** — người dùng báo tờ Lotteria 99.000
+> quét ra 12.000 / 30.000. Chữ `/quet` thật (máy ảo, logcat): mọi số in *"30, 000"*, *"99, 000"*, nhãn *"long cong 9, 000"*;
+> luật bỏ hết số có dấu cách nên lấy số lớn nhất còn viết liền. Sửa: `noiNganCach` (chốt 4c), test
+> `hoa_don_so_cach_ngan_test.dart`. Nhãn *"long cong"* (T đọc thành l) CỐ Ý chưa nhận — dòng ấy mang số cụt 9.000.
 > ✅ **AI làm chính đã nối (2026-10-08 tối, mã + test)**: hoá đơn + Premium → Gemma NHÌN
 > ẢNH đọc món + tổng (`DocAnhBangGemma`), luật đọc phần còn lại; số chốt bằng `chotTongQuet` — khớp → điền, lệch → ô
 > trống + hai chip trên form. Đường cũ *"AI đọc chữ OCR"* (`DocAnhBangAi`, `lapTuAi`) **đã bỏ**.
@@ -102,6 +106,13 @@ Không đọc ra chữ / số tiền → form vẫn mở + toast *"Chưa đọc 
    bằng `docMonHang` (dừng ở dòng tiêu đề cột *"Tổng"* của MAXIDI); lưới B bỏ dòng nhãn loại (tiền mặt làm tròn) và ngày giờ.
    Phép kiểm hồi quy trên chữ `/quet` thật: `hoa_don_quet_that_test.dart` (chữ ở `hoa_don_that_du_lieu.dart` là của màn spike, đã
    khác vì `image_picker` nén lại ảnh).
+4c. ⚠️ **OCR chèn dấu cách SAU dấu ngăn nghìn** (*"30, 000"* — hoá đơn nhiệt Lotteria, 2026-12-11): `noiNganCach`
+   (`doc_hoa_don.dart`) nối lại khi sau dấu cách là ĐÚNG ba chữ số đứng riêng, ở MỌI chỗ đọc số của hoá đơn — bộ tìm tổng
+   (`_dongTien`, kể cả dòng số NGAY TRÊN nhãn), bộ đọc món (`docMonHang`, `tienCuoiDong` — tách token theo dấu cách nên
+   *"12,"* và *"000"* thành hai token), và phép xét số AI *có trên ảnh* của `chotTongQuet`. Thiếu một chỗ là chỗ ấy mất số
+   im lặng (lưới A không thấy món, số Gemma đúng bị coi là không in trên ảnh). Số liền không dấu (*"12 000"*) KHÔNG nối.
+   Nhãn *"long cong"* (OCR đọc T thành l) chưa nhận: trên tờ ấy dòng nhãn mang số cụt *"9, 000"* — nhận nhãn là điền 9.000
+   (lưới A làm ô trống), trong khi không nhãn thì số lớn nhất 99.000 đúng; *long* còn là chữ thật (*Long An*).
 4b. ⚠️ **`docAnh` KHÔNG đóng mô hình sau khi đọc** — OnePlus 13R (Adreno, GPU) 2026-10-08 **sập native** (SIGSEGV
    `gl_release_context` ← `LiteRtDestroyEnvironment`) ở lần ĐÓNG thứ hai trong một tiến trình: quét 1 nạp bản ảnh rồi
    đóng → chọn danh mục nạp bản chữ → quét 2 đóng bản chữ → sập. Nay bản có ảnh được GIỮ, phiên chữ (chọn danh mục,
