@@ -175,7 +175,7 @@ UPDATE "feature" SET
 WHERE "id" = 'anomaly_spending_insights';
 
 UPDATE "feature" SET 
-  "scope_schema" = '{"daily_prompts": null, "context_window_days": 90, "model": "gemini-3.8-flash"}'::jsonb,
+  "scope_schema" = '{"daily_prompts": null, "context_window_days": 90, "model": "deepseek-flash"}'::jsonb,
   "default_downgrade_policy" = 'LOCK_FEATURE',
   "updated_at" = NOW()
 WHERE "id" = 'ai_assistant';
@@ -301,7 +301,7 @@ VALUES
   ('Premium', 'financial_health_fhs', true, NULL, '{"score_only": false, "ai_deep_insights": true}'::jsonb, 'FALLBACK_DEFAULT', NOW()),
   ('Premium', 'cashflow_forecast', true, NULL, '{"forecast_days": 30, "scenario_model": true}'::jsonb, 'READ_ONLY', NOW()),
   ('Premium', 'anomaly_spending_insights', true, NULL, '{"deviation_percent_threshold": 30, "auto_notify": true}'::jsonb, 'LOCK_FEATURE', NOW()),
-  ('Premium', 'ai_assistant', true, NULL, '{"daily_prompts": null, "context_window_days": 90, "model": "gemini-3.8-flash"}'::jsonb, 'LOCK_FEATURE', NOW()),
+  ('Premium', 'ai_assistant', true, NULL, '{"daily_prompts": null, "context_window_days": 90, "model": "deepseek-flash"}'::jsonb, 'LOCK_FEATURE', NOW()),
   ('Premium', 'ai_edge_model', true, NULL, '{"allow_offline_inference": true, "models": ["whisper-tiny", "finance-slm"]}'::jsonb, 'LOCK_FEATURE', NOW()),
   ('Premium', 'ai_model_management', true, NULL, '{"allow_purge_cache": true, "max_storage_mb": 2000}'::jsonb, 'FALLBACK_DEFAULT', NOW()),
   ('Premium', 'bank_notification_parser', true, NULL, '{"supported_banks": ["ALL"], "auto_fill_category": true}'::jsonb, 'FALLBACK_DEFAULT', NOW()),

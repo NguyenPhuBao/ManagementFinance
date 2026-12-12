@@ -50,9 +50,6 @@ async function bootstrap() {
     verifyRedisConnection()
       .then((redisOk) => {
         if (redisOk) {
-          logger.info('Starting AI Worker...');
-          require('./workers/ai.worker');
-
           logger.info('Starting Notification Worker...');
           require('./workers/notification.worker');
         } else {

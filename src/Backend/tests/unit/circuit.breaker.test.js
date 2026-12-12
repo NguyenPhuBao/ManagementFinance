@@ -6,7 +6,7 @@ const { describe, it, beforeEach } = require('node:test');
 const assert = require('node:assert');
 const { CircuitBreaker, CircuitBreakerOpenError } = require('../../modules/ai/features/chatbot/resilience/circuit-breaker');
 
-describe('CircuitBreaker — Bộ Ngắt Mạch Bảo Vệ Tích Hợp Gemini AI', () => {
+describe('CircuitBreaker — Bộ Ngắt Mạch Bảo Vệ Tích Hợp Dịch Vụ AI', () => {
   let cb;
 
   beforeEach(() => {
@@ -25,7 +25,7 @@ describe('CircuitBreaker — Bộ Ngắt Mạch Bảo Vệ Tích Hợp Gemini AI
   });
 
   it('2. Chuyển sang OPEN khi gặp đủ 5 lỗi liên tiếp', async () => {
-    const failingFn = async () => { throw new Error('Gemini API 503'); };
+    const failingFn = async () => { throw new Error('LLM API 503'); };
 
     for (let i = 0; i < 5; i++) {
       try {

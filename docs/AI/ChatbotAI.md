@@ -7,7 +7,7 @@
 
 > ⚠️ **CẬP NHẬT 2026-11-07 (đề tài NCKH, chế độ R&D) — các điểm sau THẮNG nội dung cũ bên dưới.** Từ 2026-11-24, các mục 1, 3, 5, 6, 7 đã sửa theo mã hiện hành; mục 2, phần thiết kế của mục 4, mục 8 và 9 là lịch sử, còn nhắc Gemini. Từ 2026-11-14, mô hình Gemini dự phòng (khi không có `DEEPSEEK_API_KEY`) mặc định là `gemini-3.5-flash` (`DEFAULT_GEMINI_MODEL` trong `modules/ai/config.js`).
 > - **Tên và phạm vi (2026-11-24):** trong báo cáo gọi là "Trợ lý AI hỏi đáp tài chính trực tuyến". Trợ lý được chọn công cụ tra cứu nhưng chỉ đọc dữ liệu của người hỏi, không tự đặt mục tiêu, không ghi dữ liệu, nên không gọi là AI Agent tự chủ. Đặc tả nghiệp vụ: use case 3.7.39 và BPMN-AI-01.
-> - **Nhà cung cấp LLM của chatbot:** DeepSeek `deepseek-flash`, tắt suy luận, chọn bằng `CHATBOT_LLM_PROVIDER` / `DEEPSEEK_*` (`llm/provider.config.js`). Gemini chỉ còn cho OCR, phân loại giao dịch và đường chatbot cũ (đặt `CHATBOT_LLM_PROVIDER=gemini`).
+> - **Nhà cung cấp LLM của chatbot:** DeepSeek V4.1 Flash, mã gọi `deepseek-flash`, tắt suy luận, cấu hình bằng `DEEPSEEK_*` (`llm/provider.config.js`). Từ 2026-12-12 chatbot **không còn đường Gemini** (biến `CHATBOT_LLM_PROVIDER` không còn được đọc): thiếu khoá hoặc DeepSeek lỗi thì ứng dụng trả lời bằng AI trên máy. Máy chủ cũng không còn dùng Gemini ở nơi nào khác. Tài khoản quản trị không còn được miễn hạn mức ngày, ngân sách tháng và trần chi phí lượt.
 > - **Admin-web không còn chatbot.** Mục 7.2 đã gỡ. Endpoint `GET /snapshot` (và `/financial-health`) đã gỡ; snapshot chỉ còn dùng nội bộ để dựng ngữ cảnh trong prompt.
 > - **Giới hạn chi phí và độ dài** (`limits/chatbot.limits.js`, ghi đè bằng biến `AI_*`): tin nhắn ≤ 1.000 ký tự; lịch sử tối đa 4 tin, mỗi tin ≤ 800 ký tự; kết quả công cụ ≤ 2.500 ký tự; đầu ra ≤ 1.024 token; tối đa 5 lời gọi công cụ mỗi vòng; 1 luồng SSE mỗi người, 30 toàn hệ thống; hạn mức 20 lượt/ngày (thứ tự từ 2026-11-16: biến `AI_DAILY_PROMPTS_BASIC` / `AI_DAILY_PROMPTS_PREMIUM` nếu đặt → `scope_config.daily_prompts` → mặc định; số ngày dữ liệu đọc tương tự với `AI_CONTEXT_WINDOW_DAYS_BASIC` / `_PREMIUM` → `scope_config.context_window_days`; Admin-web không còn cột Phạm vi; tự làm mới lúc 0 giờ giờ VN; lượt lỗi do hệ thống — rơi về máy, lỗi, bận `AI_STREAM_BUSY` — được hoàn vào đúng ngày đã trừ, người dùng tự huỷ thì không, từ 2026-11-08); **ngân sách chi phí 0,80 USD/người/tháng** (nâng từ 0,40 ngày 2026-11-08; tính 2026-11-08: 26.667 micro-USD/ngày, dùng đủ 20 lượt/ngày cả tháng khi trung bình ≤ 0,0013 USD/lượt; với trung bình đo được ≈ 0,0010 USD/lượt thì dùng được ≈ 26 lượt/ngày nên hạn mức ngày 20 là giới hạn chạm trước) tính bằng `usage` thật của nhà cung cấp (vượt thì 429 `AI_MONTHLY_BUDGET`). Các giới hạn này là giá trị tạm, chốt sau khi đo lại bằng `usage`.
 > - **Chi phí đo 2026-11-07** (deepseek-flash, giá giờ cao điểm): lượt thường ≈ 0,0011 USD (khoảng 28 đ), lượt có công cụ ≈ 0,0008 USD, từ chối lạc đề ≈ 0,0001 USD; lượt xấu nhất sau khi siết trần ≈ 0,0033 USD (cận trên khi không trúng bộ đệm ≈ 0,005 USD). Trần thiệt hại mỗi người dùng là ngân sách tháng `AI_MONTHLY_BUDGET_MICRO_USD`; hạn mức 20 lượt/ngày chỉ để chống dồn lượt. Với ngân sách 0,80 USD, nếu lượt trung bình 0,0017 USD thì ngân sách cạn sau khoảng 23 ngày.
@@ -335,7 +335,7 @@ Khi số lượng lớn người dùng cùng chat với AI, hệ thống áp d�
 src/Backend/modules/ai/features/chatbot/
 ├── chatbot.controller.js          # Tiếp nhận HTTP request, thiết lập text/event-stream, bắt req.on('close')
 ├── chatbot.routes.js              # Định tuyến: POST /chat/stream, POST /chat, POST /reset (đã gỡ GET /snapshot)
-├── chatbot.service.js             # Nhạc trưởng điều phối: Snapshot -> RAG -> Prompt -> LLM (DeepSeek/Gemini) -> Tools -> Fallback
+├── chatbot.service.js             # Nhạc trưởng điều phối: Snapshot -> RAG -> Prompt -> LLM (DeepSeek) -> Tools -> Fallback
 ├── chatbot.validation.js          # Kiểm tra message (≤ 1.000 ký tự) và LÀM SẠCH history (4 tin × 800 ký tự)
 ├── limits/
 │   ├── chatbot.limits.js          # Cấu hình giới hạn tập trung (biến AI_*)
@@ -367,7 +367,7 @@ src/Backend/modules/ai/features/chatbot/
 │   ├── bm25.js                    # BM25 thuần JS
 │   └── lexical.search.js          # Chia đoạn, truy hồi từ vựng, cổng ép tra cứu (chưa có RRF / embedding: nhánh thực nghiệm)
 ├── tools/
-│   ├── financial.tools.js         # Khai báo 5 Tools kiểu Gemini gồm tra_cuu_kien_thuc (llm/deepseek.provider.js chuyển sang JSON Schema chuẩn)
+│   ├── financial.tools.js         # Khai báo 5 Tools (kiểu dữ liệu viết hoa) gồm tra_cuu_kien_thuc (llm/deepseek.provider.js chuyển sang JSON Schema chuẩn)
 │   ├── flow.normalizer.js         # Chuẩn hóa chiều dòng tiền: amount dương + direction
 │   └── tools.executor.js          # Query Prisma scoped idaccount; giải mã ghi chú rồi che PII; chỉ lấy khoản chi
 └── prompts/
@@ -493,7 +493,7 @@ Không còn nơi nào gọi (Client-app không dùng, Admin-web đã gỡ chatbo
 | **Snapshot Engine** | `src/Backend/modules/ai/features/chatbot/snapshot/financial.snapshot.service.js` | Giải quyết triệt để **Chức năng 7 (Lối A)**; tính thu nhập chuẩn `thuNhapCua`, phân bổ 50/30/20, quỹ khẩn cấp, điểm FHS thang 100. |
 | **On-Demand Tools** | `src/Backend/modules/ai/features/chatbot/tools/financial.tools.js`<br>`tools.executor.js` | 4 công cụ đào sâu Function Calling scoped `idaccount` từ JWT token. |
 | **Static RAG (BM25)** | `src/Backend/modules/ai/features/chatbot/rag/lexical.search.js`, `bm25.js`, `vi-text.js`<br>`src/Backend/modules/ai/features/chatbot/rag/data/*.json` | Nạp 34 tài liệu, chia 130 đoạn, truy hồi BM25, mô hình gọi qua công cụ `tra_cuu_kien_thuc` (chưa có RRF/embedding; xem bảng trạng thái ở mục 4). |
-| **LLM Orchestrator** | `src/Backend/modules/ai/features/chatbot/chatbot.service.js` | Chọn nhà cung cấp (DeepSeek mặc định khi có khóa, Gemini đường cũ), SSE Stream, vòng lặp Tool Calling, dự phòng khi API lỗi. |
+| **LLM Orchestrator** | `src/Backend/modules/ai/features/chatbot/chatbot.service.js` | Gọi DeepSeek, SSE Stream, vòng lặp Tool Calling, dự phòng khi API lỗi. |
 | **Controller & Routes** | `src/Backend/modules/ai/features/chatbot/chatbot.controller.js`<br>`chatbot.routes.js` | Header SSE `text/event-stream`, Rate limiter 15 req/phút/user, bắt `req.on('close')`. |
 | ~~Admin API Client / Admin UI Copilot / Admin Navigation~~ | ~~`src/Admin-web/...`~~ | **Đã gỡ 2026-11-07** (chatbot phục vụ người dùng cuối, không dành cho quản trị viên). |
 

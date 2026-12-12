@@ -86,13 +86,13 @@ describe('createDailyQuotaMiddleware — hạn mức theo gói', () => {
     assert.strictEqual((await run()).res.statusCode, 429);
   });
 
-  it('3. Quản trị viên không bị tính hạn mức', async () => {
+  it('3. Quản trị viên chịu hạn mức ngày như mọi người', async () => {
     const mw = mk(1);
-    for (let i = 0; i < 5; i++) {
-      let n = false;
-      await mw(fakeReq({ user: { idaccount: 1, idrole: 1 } }), fakeRes(), () => { n = true; });
-      assert.ok(n);
-    }
+    const run = async () => { const res = fakeRes(); let n = false; await mw(fakeReq({ user: { idaccount: 1, idrole: 1 } }), res, () => { n = true; }); return { res, n }; };
+    assert.strictEqual((await run()).n, true);
+    const second = await run();
+    assert.strictEqual(second.n, false);
+    assert.strictEqual(second.res.body.code, 'AI_DAILY_LIMIT');
   });
 
   it('4. Gói lấy từ req.effectiveAccountType khi có (do requireFeature đặt)', async () => {

@@ -1,5 +1,5 @@
 /**
- * Financial Tools Declarations for Function Calling (khai báo kiểu Gemini; llm/deepseek.provider.js chuyển sang JSON Schema chuẩn)
+ * Financial Tools Declarations for Function Calling (kiểu dữ liệu viết hoa, vd. 'OBJECT'; llm/deepseek.provider.js chuyển sang JSON Schema chuẩn)
  * Tương thích Google Generative AI SDK
  */
 
