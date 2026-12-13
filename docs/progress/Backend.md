@@ -800,3 +800,9 @@ Kế hoạch: `docs/superpowers/plans/2026-11-17-aiops-cong-thuc-va-do-luong.md`
 - Phát hiện khi gọi thử đường Gemini của trợ lý (chưa sửa): lượt có công cụ luôn lỗi 400 vì thư viện `@google/generative-ai` gửi vai `function` mà API không còn nhận; câu thường có lúc quá 60 giây. Đường DeepSeek không liên quan.
 - Cùng ngày: gỡ đường Gemini của trợ lý (và thư viện `@google/generative-ai`) và quyền miễn hạn mức của tài khoản quản trị. Trợ lý chỉ dùng DeepSeek; lỗi thì ứng dụng trả lời bằng AI trên máy. Unit 1.188/1.214, 24 ca đỏ cũ. Thay đổi nằm trong phạm vi chatbot đã đóng băng cho NCKH: các tag `nckh-*` không đổi, muốn đo trên mã mới thì cần tag mới.
 - Cùng ngày: máy chủ thôi phân loại giao dịch ngân hàng. Gỡ `features/classify` (cả hai tầng từ khoá, độ giống từ và tầng Gemini), `modules/ai/config.js`, khối `gemini` trong `config/index.js`, biến `GEMINI_*` trong `.env.example`, tên mô hình và chữ Gemini trong dữ liệu mẫu. `bank.worker` ghi giao dịch chờ duyệt với danh mục trống. `bank.worker` vốn không được `index.js` nạp từ commit `8f96df92` (2026-10-03), nên hành vi của máy chủ đang chạy không đổi. Unit 1.184/1.210, 24 ca đỏ cũ. CSDL Supabase chưa đổi.
+
+## 32. Bộ che thông tin trước khi gửi LLM: che trọn số định danh, không che nhầm số tiền (2026-12-13)
+
+- Lỗi: luật số điện thoại khớp được giữa một dãy số dài, nên số tài khoản / CCCD chỉ bị che phần đuôi, lộ vài chữ số đầu; số tiền viết liền từ 9 chữ số bị che thành `[STK]`.
+- Sửa ở `utils/masking.util.js` (chỉ trợ lý AI dùng hàm này). Quy tắc và giới hạn: `docs/AI/ChatbotAI.md`.
+- Test: `tests/unit/pii.masker.money.test.js` (22 ca, đỏ 12 trước khi sửa). Unit 1.206/1.232, 24 ca đỏ sẵn từ trước, không thêm ca đỏ nào; 2 bỏ qua.
