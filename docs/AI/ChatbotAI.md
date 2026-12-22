@@ -22,6 +22,7 @@
 > - **Đảm bảo RAG:** (1) luật bắt buộc tra cứu trong prompt; (2) cổng ép `tool_choice` ở vòng đầu cho câu rõ ràng hỏi kiến thức (≥ 2 cặp âm tiết khớp, độ phủ ≥ 0,35, không có đại từ ngôi thứ nhất "tôi", "mình", "tui"; xét trên chữ còn dấu, vì bỏ dấu thì "tối thiểu", "tối đa" trùng với "tôi", nên câu gõ không dấu chỉ loại "toi" khi không đứng trong các cụm "toi da", "toi thieu", "toi uu", "toi nay", "toi gian"); phải quyết định trước vòng đầu vì chữ đã truyền dòng không thu hồi được; (3) mô hình không nêu nguồn nào đã tra được thì máy chủ gửi thêm nguồn của đoạn đứng đầu, ở cả hai cách phân phối. Ngưỡng đo trên kho 34 tài liệu, phải đo lại khi kho đổi.
 > - **Sự kiện SSE mới `event: tool`** `{name, status: 'start'|'done'}` báo công cụ đang chạy (chỉ đường truyền dòng); `done` có thêm `toolRounds`, `lookups`, `forcedLookup`, `citationAppended`. Client-app `ai_chat` hiện "Đang tra cứu kiến thức…" / "Đang xem số liệu của bạn…"; bản client cũ bỏ qua sự kiện lạ.
 > - **Kho tri thức (2026-11-08, mở rộng ở kho v2 ngày 2026-12-02):** 34 tài liệu, 130 đoạn, mỗi tài liệu có `source`, `sourceUrl`, `checkedAt`. Tám nhóm: tiết kiệm 6, thuế 6, quản lý nợ 6, bảo hiểm 5, đầu tư 3, lao động 3, an toàn tài chính 3, ngân sách 2. Gồm giảm trừ gia cảnh và biểu thuế 5 bậc 2026, cách tính thuế lương, quyết toán thuế, bảo hiểm bắt buộc, bảo hiểm tiền gửi 350 triệu, quỹ khẩn cấp, trả nợ, 50/30/20, lương tối thiểu vùng 2026, trợ cấp thất nghiệp, trần lãi suất 20%/năm, nhóm nợ và nợ xấu, lãi kép, phòng lừa đảo, xác thực sinh trắc học, ví điện tử… Số liệu và ví dụ khoá bằng `tests/unit/chatbot.kho.test.js`.
+> - **Ngăn hướng dẫn dùng ứng dụng (2026-12-22):** 15 tài liệu, 60 đoạn ở `rag/huong-dan-app/`, chỉ mục BM25 riêng, tra bằng `tra_cuu_kien_thuc` với `loai = huong_dan_app`. Nằm ngoài các bản đóng băng NCKH. Client-app đổi tên nút thì `tests/unit/chatbot.huong-dan-app.test.js` đỏ, khi đó sửa nội dung theo màn hình mới.
 > - **Sửa lỗi và vận hành (2026-11-08):** che PII tên mục tiêu, hóa đơn, danh mục, bản chụp; ước tính chi phí khi huỷ/đứt/thiếu usage; luồng đóng sớm thành lỗi, câu cụt báo `truncated`; tham số công cụ hỏng không chạy công cụ; `/chat` trả 503 `AI_SERVICE_UNAVAILABLE` khi lỗi; khoản chi không danh mục được tính; bản chụp truy vấn song song (khoảng 3 s xuống 0,5–1 s trên Supabase), làm mới khi `sync.completed`, cửa sổ theo `context_window_days`; câu lạc đề bị từ chối không trừ lượt; không gắn nguồn khi mô hình nói kho chưa có. Kiểm đầu-cuối qua HTTP thật và bộ đếm trên Redis thật đều đạt.
 > - **Test:** chỉ chạy qua `npm test*` (rào `tests/setup/test-guard.js`); `npm run test:shared-db` chạy 7 tệp cần CSDL trên Supabase (ghi thật).
 > - Chính sách dữ liệu cho người dùng: [`CHINH_SACH_DU_LIEU_TRO_LY_AI.md`](./CHINH_SACH_DU_LIEU_TRO_LY_AI.md).
@@ -34,7 +35,7 @@
 - **Mục tiêu:** Cung cấp Trợ lý AI hỏi đáp tài chính tại Backend, trả lời theo phong cách chuyên gia hoạch định tài chính cá nhân (CFP). Trợ lý có khả năng:
   1. Trò chuyện tự nhiên, tiếp nhận mọi câu hỏi mở, tâm sự tài chính, các tình huống giả định ("Nếu tôi mua nhà...", "Tôi vừa có khoản thưởng 20 triệu thì nên làm gì?").
   2. Phân tích chi tiêu dựa trên bản tóm tắt tài chính và số liệu tra được, đưa lời khuyên theo tình hình của người hỏi.
-  3. Trả lời kiến thức tài chính (thuế TNCN, bảo hiểm, quy tắc 50/30/20…) từ kho 34 tài liệu có nguồn.
+  3. Trả lời kiến thức tài chính (thuế TNCN, bảo hiểm, quy tắc 50/30/20…) từ kho 34 tài liệu có nguồn; hướng dẫn thao tác trong ứng dụng từ ngăn hướng dẫn riêng (15 tài liệu).
 - **Đối tượng sử dụng:**
   - Người dùng Mobile App (Client-app) khi có mạng, thuộc gói có quyền `ai_assistant`. Admin-web không có chatbot.
 
@@ -233,7 +234,8 @@ flowchart TD
 - Đóng vai trò là **Senior Personal Financial Advisor (CFP)**:
   - Lắng nghe thấu cảm, không phán xét hành vi tiêu dùng của người dùng.
   - Phân tích nguyên nhân gốc rễ (Root Cause) thay vì chỉ đọc lại số liệu.
-  - Luôn đưa ra lời khuyên theo công thức **"Nhận định $\rightarrow$ Phân tích tác động $\rightarrow$ 2-3 Hành động cụ thể (Actionable Steps)"**.
+  - Khi người dùng xin lời khuyên, nội dung đi theo khung **"Nhận định $\rightarrow$ Phân tích tác động $\rightarrow$ 2-3 Hành động cụ thể (Actionable Steps)"**. Từ 2026-12-22 khung này chỉ định hướng nội dung, không phải bố cục: câu trả lời không ghi tên các bước của khung. Nếu mô hình vẫn viết nhãn "Bước N" đầu dòng, `limits/step-label.filter.js` đổi thành số thứ tự "N.", giữ nguyên nội dung; riêng tên bước của khung thì bỏ cả số.
+  - **Luật trả lời theo loại câu hỏi (2026-12-22, ưu tiên hơn khung):** hỏi số liệu thì đưa con số; hỏi kiến thức thì giải thích ngắn; câu phải tính thì tính trước, kết quả ở cuối; hỏi cách làm thì nói bằng vài câu hoặc tối đa 5 gạch đầu dòng; xin lời khuyên thì viết liền mạch theo nhu cầu của người hỏi; hỏi thao tác trong ứng dụng thì tra cứu kho tri thức trước, có tài liệu thì trả đủ thao tác đánh số 1, 2, 3, không có thì nói chưa có hướng dẫn và không đoán tên nút. Người dùng xin chỉ từng bước thì cũng được đánh số. Chỉ nhắc tình hình tài chính của người dùng khi câu hỏi cần.
 
 #### Kỹ thuật Prompting chuẩn:
 - **Suy luận tắt** (`thinking: disabled`): không có khối `thought`; chữ đầu về nhanh và `temperature` có tác dụng.
@@ -364,6 +366,8 @@ src/Backend/modules/ai/features/chatbot/
 ├── rag/
 │   ├── data/
 │   │   └── *.json                 # 34 tài liệu kiến thức có source, sourceUrl, checkedAt
+│   ├── huong-dan-app/
+│   │   └── *.json                 # 15 tài liệu hướng dẫn thao tác trong ứng dụng, chỉ mục riêng
 │   ├── vi-text.js                 # Chuẩn hóa, tách âm tiết + cặp âm tiết, từ dừng tiếng Việt
 │   ├── bm25.js                    # BM25 thuần JS
 │   └── lexical.search.js          # Chia đoạn, truy hồi từ vựng, cổng ép tra cứu (chưa có RRF / embedding: nhánh thực nghiệm)

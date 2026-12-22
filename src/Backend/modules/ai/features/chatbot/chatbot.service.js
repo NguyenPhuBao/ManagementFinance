@@ -16,12 +16,16 @@ const { buildSystemPrompt } = require('./prompts/advisor.system.prompt');
 const { chatbotCircuitBreaker } = require('./resilience/circuit-breaker');
 const { getChatbotLimits } = require('./limits/chatbot.limits');
 const { sanitizeHistory } = require('./limits/request-sanitizer');
+const { createStepLabelFilter, normalizeStepLabels } = require('./limits/step-label.filter');
 const { usageToMicroUsd, estimateMicroUsd } = require('./limits/usage-cost');
 const { streamDeepseek, toOpenAiTools, LlmProviderError } = require('./llm/deepseek.provider');
 const { getDeepseekConfig } = require('./llm/provider.config');
 const logger = require('../../../../core/logger');
 
 const TRUNCATED_NOTE = '\n\n(Câu trả lời dài hơn giới hạn nên bị cắt bớt. Bạn có thể hỏi tiếp phần còn lại.)';
+// Vòng có gọi công cụ mà chữ dài từ mức này trở lên thì có thể đã là câu trả lời, không còn là câu dẫn kiểu "Để mình tra".
+const ANSWERED_BEFORE_TOOL_CHARS = 80;
+const DO_NOT_REPEAT_NOTE = 'Người dùng đã thấy phần bạn vừa viết ở trên, không viết lại câu nào trong đó. Nếu đó mới là câu dẫn thì trả lời tiếp đầy đủ. Nếu đó đã là câu trả lời thì chỉ viết phần bổ sung hoặc đính chính từ kết quả công cụ; không có gì mới thì chỉ ghi dòng nguồn (nếu có).';
 const BROKEN_ARGS_RESULT = { error: 'Tham số công cụ bị hỏng hoặc thiếu. Gọi lại với đủ tham số hợp lệ nếu vẫn cần dữ liệu này.' };
 
 /** Đối số do mô hình sinh: chỉ nhận object JSON. Bị cắt vì hết token, null, số, mảng… đều là hỏng. */
@@ -173,7 +177,7 @@ class ChatbotService {
     const distinct = [...new Set(citations)];
     if (distinct.length === 0) return;
     // Mô hình đã nói kho không có nội dung đúng câu hỏi (luật trong prompt): gắn nguồn lúc này là trích dẫn sai.
-    if (/chưa có (nội dung|thông tin)/i.test(turnText)) return;
+    if (/chưa có (nội dung|thông tin|hướng dẫn)/i.test(turnText)) return;
     const cited = distinct.some((c) => turnText.includes(c.slice('[Nguồn: '.length, -1)));
     if (cited) return;
     stats.citationAppended = true;
@@ -191,7 +195,8 @@ class ChatbotService {
     for (const item of history) {
       messages.push({
         role: item.role === 'model' ? 'assistant' : 'user',
-        content: this.piiMasker.maskPII(item.text, { userName }),
+        // Câu trả lời cũ còn nhãn "Bước N" thì mô hình bắt chước theo.
+        content: this.piiMasker.maskPII(item.role === 'model' ? normalizeStepLabels(item.text) : item.text, { userName }),
       });
     }
     const maskedMessage = this.piiMasker.maskPII(message, { userName });
@@ -228,6 +233,18 @@ class ChatbotService {
       let roundText = '';
       let final = null;
       let received = false;
+      const stepFilter = createStepLabelFilter();
+      const emit = (chunk) => {
+        if (!chunk) return;
+        // Chữ của vòng sau nối tiếp chữ vòng trước: tách đoạn để hai câu không dính liền.
+        if (!roundText && turnText && !/\s$/.test(turnText) && !/^\s/.test(chunk)) {
+          turnText += '\n\n';
+          if (typeof onChunk === 'function') onChunk('\n\n');
+        }
+        roundText += chunk;
+        turnText += chunk;
+        if (typeof onChunk === 'function') onChunk(chunk);
+      };
       // Nhà cung cấp chỉ gửi `usage` ở khung cuối: lượt bị huỷ hoặc đứt giữa chừng vẫn tốn tiền nên phải ước tính.
       const promptChars = JSON.stringify(messages).length + (allowTools ? JSON.stringify(tools).length : 0);
 
@@ -248,9 +265,7 @@ class ChatbotService {
           received = true;
           if (signal?.aborted) break;
           if (ev.type === 'text') {
-            roundText += ev.text;
-            turnText += ev.text;
-            if (typeof onChunk === 'function') onChunk(ev.text);
+            emit(stepFilter.push(ev.text));
           } else if (ev.type === 'done') {
             final = ev;
           }
@@ -261,6 +276,7 @@ class ChatbotService {
         throw err;
       }
 
+      if (!signal?.aborted) emit(stepFilter.flush());
       await report(round, final?.usage || null, promptChars, roundText.length);
       if (signal?.aborted) return;
 
@@ -314,6 +330,13 @@ class ChatbotService {
           content = `${content.slice(0, limits.maxToolResultChars)}…[đã cắt bớt]`;
         }
         messages.push({ role: 'tool', tool_call_id: call.id, content });
+      }
+
+      // Chữ đã truyền dòng không rút lại được: không dặn thì vòng sau viết lại cả câu trả lời, người dùng thấy hai lần.
+      if (roundText.trim().length >= ANSWERED_BEFORE_TOOL_CHARS) {
+        messages.push({ role: 'system', content: DO_NOT_REPEAT_NOTE });
+        turnText += '\n\n';
+        if (typeof onChunk === 'function') onChunk('\n\n');
       }
     }
   }

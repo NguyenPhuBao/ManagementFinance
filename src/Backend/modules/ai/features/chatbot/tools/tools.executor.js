@@ -10,7 +10,7 @@ const PIIMasker = require('../privacy/pii.masker');
 const logger = require('../../../../../core/logger');
 const { decrypt, isEncrypted } = require('../../../../../utils/crypto.util');
 const { normalizeFlow } = require('./flow.normalizer');
-const { KNOWLEDGE_TOOL_NAME } = require('./financial.tools');
+const { KNOWLEDGE_TOOL_NAME, APP_GUIDE_KIND } = require('./financial.tools');
 const LexicalKnowledgeSearch = require('../rag/lexical.search');
 
 const KNOWLEDGE_TOP_K = 3;
@@ -35,20 +35,22 @@ function readNote(note, txId) {
 }
 
 class ToolsExecutor {
-  constructor({ knowledgeSearch } = {}) {
+  constructor({ knowledgeSearch, appGuideSearch } = {}) {
     this.piiMasker = new PIIMasker();
     this.knowledgeSearch = knowledgeSearch || new LexicalKnowledgeSearch();
+    this.appGuideSearch = appGuideSearch || new LexicalKnowledgeSearch({ dataDir: LexicalKnowledgeSearch.APP_GUIDE_DIR });
     /** Chẩn đoán lần tra gần nhất {method, chunkIds, timings} cho đo đạc NCKH (v4, như bản thực nghiệm); không gửi cho LLM. */
     this.lastRetrieval = null;
   }
 
   /**
-   * Tra kho tri thức tĩnh. Vừa `maxResultChars` bằng cách bỏ nguyên đoạn xếp sau: cắt giữa đoạn có thể làm mất số liệu
+   * Tra kho tri thức tĩnh: `loai` = huong_dan_app thì tra hướng dẫn dùng ứng dụng, còn lại tra kiến thức tài chính. Vừa `maxResultChars` bằng cách bỏ nguyên đoạn xếp sau: cắt giữa đoạn có thể làm mất số liệu
    * và làm hỏng JSON mà mô hình đọc. Đoạn đứng đầu luôn được giữ.
    */
-  searchKnowledge({ query } = {}, { maxResultChars } = {}) {
+  searchKnowledge({ query, loai } = {}, { maxResultChars } = {}) {
     const t0 = performance.now();
-    const hits = this.knowledgeSearch.search(query, KNOWLEDGE_TOP_K);
+    const engine = loai === APP_GUIDE_KIND ? this.appGuideSearch : this.knowledgeSearch;
+    const hits = engine.search(query, KNOWLEDGE_TOP_K);
     const took = Math.round((performance.now() - t0) * 1000) / 1000;
     this.lastRetrieval = { method: 'lexical', chunkIds: hits.map((h) => h.chunkId), timings: { method: 'lexical', bm25Ms: took, totalMs: took } };
     if (hits.length === 0) return { found: false, results: [], note: KNOWLEDGE_NOT_FOUND_NOTE };

@@ -1,0 +1,19 @@
+{
+  "id": "app_tai_khoan_bao_mat",
+  "title": "Tài khoản và bảo mật: hồ sơ, mật khẩu, mã PIN, dữ liệu, xoá tài khoản",
+  "category": "Hướng dẫn sử dụng ứng dụng",
+  "source": "Hướng dẫn sử dụng FlowMoney",
+  "checkedAt": "2026-12-22",
+  "content": "Đổi mật khẩu:\n1. Mở tab \"Cá nhân\".\n2. Bấm \"Đổi mật khẩu\".\n3. Nhập mật khẩu hiện tại, mật khẩu mới và xác nhận.\n4. Bấm \"Cập Nhật Mật Khẩu\".\nĐổi mật khẩu sẽ đăng xuất mọi thiết bị, kể cả máy đang dùng.\n\nQuên mật khẩu:\n1. Ở màn đăng nhập, bấm \"Quên mật khẩu?\".\n2. Nhập email đã đăng ký rồi bấm \"Gửi mã xác nhận\".\n3. Nhập mã 6 số nhận trong email ngay trên màn hình của ứng dụng.\n4. Đặt mật khẩu mới.\n\nĐặt mã PIN hoặc vân tay để khoá ứng dụng:\n1. Mở tab \"Cá nhân\", bấm \"Khoá ứng dụng\".\n2. Bật \"Khoá FlowMoney\" và đặt mã PIN 6 số.\n3. Bật \"Mở bằng vân tay\" nếu máy đã đăng ký vân tay.\n4. Chọn thời gian \"Tự khoá sau\".\nQuên mã PIN thì đăng xuất rồi đăng nhập lại bằng mật khẩu tài khoản.\n\nSửa thông tin cá nhân: mở tab \"Cá nhân\", bấm \"Thông tin cá nhân\", đổi họ tên, số điện thoại hoặc địa chỉ rồi bấm \"Lưu thay đổi\".\n\nĐăng xuất: mở tab \"Cá nhân\", kéo xuống cuối và bấm \"Đăng xuất\", rồi xác nhận. Đăng nhập lại cần có mạng.\n\nTải bản sao dữ liệu của bạn:\n1. Mở tab \"Cá nhân\", bấm \"Dữ liệu của tôi\".\n2. Bấm \"Nhận bản sao dữ liệu của tôi\" và chờ email báo xong.\n3. Quay lại màn này, bấm \"Tải dữ liệu (JSON)\" hoặc \"Tải giao dịch (CSV)\".\nTệp tải được trong 24 giờ. Chỉ cần tệp thu chi để mở bằng Excel thì nên dùng \"Xuất báo cáo\" ở menu Trang chủ, có ngay không phải chờ email. Dữ liệu trong ứng dụng tự đồng bộ với máy chủ, không cần thao tác.\n\nXoá tài khoản:\n1. Mở tab \"Cá nhân\", kéo xuống cuối và bấm \"Yêu cầu xóa tài khoản\".\n2. Nhập mật khẩu rồi bấm \"Gửi yêu cầu xóa tài khoản\".\nTài khoản chờ 30 ngày rồi mới bị xoá vĩnh viễn. Trong thời gian này có thể bấm \"Huỷ yêu cầu xoá\" ở tab \"Cá nhân\" để giữ lại.",
+  "keywords": [
+    "tài khoản",
+    "mật khẩu",
+    "quên mật khẩu",
+    "mã PIN",
+    "vân tay",
+    "khoá ứng dụng",
+    "đăng xuất",
+    "xoá tài khoản",
+    "sao lưu dữ liệu"
+  ]
+}

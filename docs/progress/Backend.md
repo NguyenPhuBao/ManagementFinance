@@ -806,3 +806,17 @@ Kế hoạch: `docs/superpowers/plans/2026-11-17-aiops-cong-thuc-va-do-luong.md`
 - Lỗi: luật số điện thoại khớp được giữa một dãy số dài, nên số tài khoản / CCCD chỉ bị che phần đuôi, lộ vài chữ số đầu; số tiền viết liền từ 9 chữ số bị che thành `[STK]`.
 - Sửa ở `utils/masking.util.js` (chỉ trợ lý AI dùng hàm này). Quy tắc và giới hạn: `docs/AI/ChatbotAI.md`.
 - Test: `tests/unit/pii.masker.money.test.js` (22 ca, đỏ 12 trước khi sửa). Unit 1.206/1.232, 24 ca đỏ sẵn từ trước, không thêm ca đỏ nào; 2 bỏ qua.
+
+## 33. Trợ lý AI trả lời đúng điều được hỏi, thôi viết "Bước 1, 2, 3" (2026-12-22)
+
+- **Hiện tượng:** câu nào cũng trả lời theo khuôn "Bước 1 — Nhận định & đồng cảm…", kể cả câu hỏi số liệu. Hỏi thử 12 câu với prompt cũ: 9 câu dính khuôn.
+- **Nguyên nhân:** prompt mô tả khung tư vấn 3 bước như bố cục của mọi câu trả lời, kèm lời dặn luôn cá nhân hoá theo bản chụp tài chính.
+- **Sửa prompt:** giữ khung 3 bước làm định hướng nội dung; thêm "Luật trả lời" theo loại câu hỏi, được ưu tiên hơn khung.
+- **Không trả lời dạng các bước, trừ khi hướng dẫn thao tác trong ứng dụng hoặc người dùng xin chỉ từng bước** (khi đó đánh số 1, 2, 3): prompt cấm nhãn "Bước N" và câu dẫn cố định kiểu "Vài việc làm được ngay:"; `limits/step-label.filter.js` đổi nhãn "Bước N" đầu dòng thành "N." (giữ nguyên nội dung, chỉ tên bước của khung tư vấn mới bỏ cả số) trước khi truyền dòng và trong câu trả lời cũ của lịch sử.
+- **Chống viết lặp** (`chatbot.service.js`): mô hình đã viết câu trả lời dài rồi mới gọi công cụ thì vòng sau được dặn chỉ viết phần bổ sung.
+- **Hỏi thao tác trong ứng dụng:** luôn tra cứu kho tri thức trước khi trả lời; câu nói kho chưa có hướng dẫn không bị gắn nguồn.
+- **Ngăn hướng dẫn dùng ứng dụng** (`rag/huong-dan-app/`, 15 tài liệu, 60 đoạn): soạn từ màn hình thật của Client-app, có chỉ mục riêng nên truy hồi của 34 tài liệu tài chính không đổi. Công cụ `tra_cuu_kien_thuc` thêm tham số `loai` (`kien_thuc` mặc định, `huong_dan_app`). `chatbot.huong-dan-app.test.js` đối chiếu mọi tên nút trong ngoặc kép với mã Client-app, nên app đổi tên nút là test đỏ.
+- **Câu phải tính:** câu mở đầu chỉ nêu giả định; trước đó mô hình hay đoán sẵn một con số sai ở dòng đầu dù phép tính bên dưới đúng.
+- **Phân nhóm 50/30/20:** "Hoá đơn" và "Hóa đơn" được coi là một; khoản chi chưa có danh mục báo riêng ở `uncategorized`, không tính là chi mong muốn.
+- **Kiểm chứng:** `chatbot.step.label.test.js`, `chatbot.prompt.format.test.js`, `chatbot.service.deepseek.test.js`, `financial.snapshot.test.js`; hỏi thử qua dịch vụ AI thật bằng dữ liệu giả lập, bản cuối 58 lượt không còn nhãn "Bước N" đầu dòng; với tài liệu hướng dẫn giả, 10/10 lượt trả đủ thao tác theo thứ tự.
+- **Còn lại:** Client-app đổi màn hình thì phải sửa ngăn hướng dẫn theo. Câu xin lời khuyên dài khoảng 200–350 từ, vẫn vượt mốc 180 từ đặt trong prompt.

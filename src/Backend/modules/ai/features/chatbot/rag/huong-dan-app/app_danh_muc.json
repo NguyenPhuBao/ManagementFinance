@@ -1,0 +1,17 @@
+{
+  "id": "app_danh_muc",
+  "title": "Danh mục: tạo, sửa, nhóm, từ khoá, gắn nhanh",
+  "category": "Hướng dẫn sử dụng ứng dụng",
+  "source": "Hướng dẫn sử dụng FlowMoney",
+  "checkedAt": "2026-12-22",
+  "content": "Tạo danh mục:\n1. Ở Trang chủ, mở menu và chọn \"Danh mục\".\n2. Bấm dấu cộng rồi chọn \"Tạo danh mục con\".\n3. Chọn loại giao dịch, nhóm cha (nếu có) và nhập tên danh mục.\n4. Chọn biểu tượng, màu.\n5. Bấm \"Lưu danh mục\".\n\nTạo nhóm danh mục:\n1. Ở màn \"Danh mục\", bấm dấu cộng rồi chọn \"Tạo nhóm danh mục\".\n2. Nhập tên nhóm, chọn loại giao dịch và các danh mục con muốn gộp.\n3. Bấm \"Lưu Nhóm Danh Mục\".\nXoá nhóm: mở sửa nhóm rồi bấm \"Xóa nhóm\"; các danh mục con trở về \"Chưa nhóm\".\n\nSửa danh mục và từ khoá:\n- Danh mục bạn tự tạo: ở màn \"Danh mục\", bấm biểu tượng sửa trên danh mục, đổi thông tin rồi bấm \"Lưu danh mục\".\n- Danh mục mặc định chỉ sửa được từ khoá: bấm \"Từ khóa của tôi\", nhập từ khoá rồi bấm \"Lưu từ khóa\".\nGhi chú chứa từ khoá sẽ được gợi ý danh mục đó khi ghi giao dịch.\n\nGắn danh mục cho nhiều giao dịch chưa phân loại:\n1. Mở tab \"Giao dịch\".\n2. Khi có giao dịch chưa có danh mục, bấm \"Gắn nhanh\" trên thẻ thông báo.\n3. Kiểm tra danh mục được gợi ý, đổi lại nếu sai.\n4. Bấm \"Áp dụng\" để lưu.",
+  "keywords": [
+    "danh mục",
+    "tạo danh mục",
+    "thêm danh mục",
+    "nhóm danh mục",
+    "từ khoá",
+    "gắn danh mục",
+    "phân loại"
+  ]
+}

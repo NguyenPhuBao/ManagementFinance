@@ -1,0 +1,18 @@
+{
+  "id": "app_nha_minh",
+  "title": "Nhà mình: tạo nhà, mời thành viên, ví chung, góp quỹ",
+  "category": "Hướng dẫn sử dụng ứng dụng",
+  "source": "Hướng dẫn sử dụng FlowMoney",
+  "checkedAt": "2026-12-22",
+  "content": "Tạo nhà để quản lý tiền chung với gia đình:\n1. Ở Trang chủ, mở menu và chọn \"Nhà mình\".\n2. Bấm \"Tạo nhà\".\n3. Nhập tên nhà rồi bấm \"Tạo nhà\".\nBạn sẽ là Chủ nhà. Tạo nhà cần gói Premium và cần có mạng.\n\nMời thành viên vào nhà:\n1. Mở \"Nhà mình\" từ menu ở Trang chủ.\n2. Bấm \"Mời thành viên\".\n3. Chọn vai \"Thành viên\" hoặc \"Chỉ xem\".\n4. Nhập email rồi bấm \"Gửi lời mời\"; hoặc bấm \"Tạo mã\" rồi \"Chia sẻ\" mã mời.\n\nTham gia nhà của người khác:\n1. Mở \"Nhà mình\" từ menu ở Trang chủ.\n2. Nếu có lời mời đang chờ, bấm \"Chấp nhận\".\n3. Nếu có mã mời, bấm \"Tham gia bằng mã\", nhập mã 8 ký tự, bấm \"Xem trước\" rồi xác nhận tham gia.\n\nTạo ví chung và góp tiền vào quỹ:\n1. Mở \"Nhà mình\" từ menu ở Trang chủ.\n2. Bấm \"Tạo ví chung\", nhập tên, loại ví, số dư ban đầu rồi lưu.\n3. Bấm vào ví chung, chọn \"Góp\" để chuyển từ ví riêng vào quỹ, \"Rút\" để chuyển về ví riêng.\n4. Ghi khoản chi, khoản thu chung bằng nút \"Chi\", \"Thu\" trong ví chung.\nTab \"Bảng góp\" cho biết mỗi người đã góp bao nhiêu.\n\nRời nhà hoặc quản lý thành viên:\n- Rời nhà: mở \"Nhà mình\" rồi bấm \"Rời nhà\".\n- Chủ nhà mở \"Quản lý thành viên\" để \"Mời ra\", \"Chuyển chủ nhà\" hoặc \"Giải tán nhà\".",
+  "keywords": [
+    "nhà mình",
+    "gia đình",
+    "thành viên",
+    "mời thành viên",
+    "mã mời",
+    "ví chung",
+    "góp quỹ",
+    "quỹ chung"
+  ]
+}
