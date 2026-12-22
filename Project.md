@@ -1877,6 +1877,8 @@ modules/ai/
 
 #### 8.5.16. Build nền móng AI (vỏ) ✅ Done — 2026-08-11
 
+> **Đã gỡ 2026-12-12:** các tuyến `/api/ai/ocr`, `/api/ai/classify`, `ai.controller.js`, `ai.validation.js`, `ai.jobs.js`, `workers/ai.worker.js`, hai hàng đợi `ai-classify-transaction` và `ocr-process-receipt`, `features/ocr`, `features/dedup` không còn trong mã. Mô tả về chúng trong tài liệu này (mục này, sơ đồ kiến trúc, lộ trình OCR phía máy chủ) chỉ còn giá trị lịch sử. Còn lại: trợ lý AI `/api/ai/chatbot/*` (chỉ DeepSeek, đường Gemini đã gỡ cùng ngày; tài khoản quản trị chịu hạn mức như mọi người). Cùng ngày gỡ tiếp `features/classify`, `modules/ai/config.js` và các biến `GEMINI_*`: máy chủ không còn phân loại giao dịch và không dùng Gemini.
+
 **API**: `POST /api/ai/classify` — pipeline HTTP → BullMQ → Worker (chưa có model thật).
 
 | Method | Auth | Body | Success | Error |

@@ -1,6 +1,5 @@
 /**
  * Giá trị mặc định khi môi trường không đặt biến (2026-11-14):
- * - Mô hình Gemini cho OCR / phân loại / chatbot dự phòng: gemini-3.5-flash, khai báo một chỗ.
  * - Địa chỉ trả về của PayOS trỏ tên miền Admin-web thật trên Vercel.
  */
 const { describe, it } = require('node:test');
@@ -24,25 +23,6 @@ function freshRequire(modulePath, emptyVars) {
 }
 
 describe('Giá trị mặc định khi thiếu biến môi trường', () => {
-  it('Gemini mặc định gemini-3.5-flash', () => {
-    const aiConfig = freshRequire('../../modules/ai/config', ['GEMINI_MODEL']);
-    assert.strictEqual(aiConfig.DEFAULT_GEMINI_MODEL, 'gemini-3.5-flash');
-    assert.strictEqual(aiConfig.llm.defaultModel, 'gemini-3.5-flash');
-  });
-
-  it('OCR, phân loại, chatbot dự phòng không ghi cứng tên mô hình khác', () => {
-    const files = [
-      'modules/ai/features/ocr/pipeline/vision.extractor.js',
-      'modules/ai/features/classify/pipeline/llm.classifier.js',
-      'modules/ai/features/chatbot/chatbot.service.js',
-    ];
-    for (const f of files) {
-      const src = fs.readFileSync(path.join(__dirname, '../..', f), 'utf8');
-      assert.doesNotMatch(src, /'gemini-\d/, `${f} còn ghi cứng tên mô hình`);
-      assert.match(src, /DEFAULT_GEMINI_MODEL/, `${f} chưa dùng DEFAULT_GEMINI_MODEL`);
-    }
-  });
-
   it('PayOS trả về / hủy về tên miền Admin-web thật', () => {
     const config = freshRequire('../../config', ['PAYOS_RETURN_URL', 'PAYOS_CANCEL_URL']);
     assert.strictEqual(config.payos.returnUrl, 'https://management-finance-gamma.vercel.app/payment/success');

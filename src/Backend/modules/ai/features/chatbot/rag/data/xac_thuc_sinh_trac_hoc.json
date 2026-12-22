@@ -1,0 +1,17 @@
+{
+  "id": "xac_thuc_sinh_trac_hoc",
+  "title": "Xác thực sinh trắc học khi chuyển tiền trực tuyến",
+  "category": "An toàn tài chính",
+  "source": "Thông tư 50/2024/TT-NHNN về an toàn, bảo mật dịch vụ trực tuyến ngành Ngân hàng, sửa đổi bởi Thông tư 77/2025/TT-NHNN (Phụ lục 01, 02 áp dụng từ 01/7/2026)",
+  "sourceUrl": "https://sbv.gov.vn/documents/20117/4218589/TT+77.pdf/68273eec-c40d-0a3f-bb18-5904ee479e16?t=1767838260748",
+  "checkedAt": "2026-12-02",
+  "keywords": [
+    "sinh trắc học",
+    "xác thực sinh trắc học",
+    "chuyển tiền trên 10 triệu",
+    "20 triệu một ngày",
+    "OTP",
+    "xác nhận giao dịch trực tuyến"
+  ],
+  "content": "Theo Thông tư 50/2024/TT-NHNN, sửa đổi bởi Thông tư 77/2025/TT-NHNN (phân loại mới áp dụng từ 01/7/2026), giao dịch chuyển tiền trực tuyến giữa tài khoản, thẻ, ví điện tử của các chủ khác nhau là giao dịch loại B khi giá trị giao dịch không quá 10 triệu đồng và tổng giá trị của giao dịch đó cộng các giao dịch loại A, B đã thực hiện trong ngày không quá 20 triệu đồng.\n\nGiao dịch của khách hàng cá nhân vượt các ngưỡng trên, tức giao dịch trên 10 triệu đồng hoặc làm tổng trong ngày vượt 20 triệu đồng, thuộc loại C hoặc loại D (loại D gồm giao dịch trên 500 triệu đồng hoặc khi tổng giao dịch trong ngày vượt 1,5 tỷ đồng). Giao dịch loại C, D phải xác nhận bằng mã OTP hoặc phương thức tương đương kết hợp khớp đúng thông tin sinh trắc học.\n\nGiao dịch loại B của khách hàng cá nhân chỉ cần một hình thức xác nhận như SMS OTP, Voice OTP, Email OTP, Soft OTP hoặc khớp đúng thông tin sinh trắc học thiết bị. Tổng giá trị dùng để xét ngưỡng 20 triệu đồng được tính lại từ 0 vào đầu ngày hoặc ngay sau khi khách hàng có giao dịch đã xác nhận theo hình thức của loại C hoặc loại D."
+}

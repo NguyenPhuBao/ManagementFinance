@@ -1,12 +1,13 @@
-# THIẾT KẾ KIẾN TRÚC & TÀI LIỆU HOÀN THÀNH CHỨC NĂNG CHATBOT AI (FINANCIAL COPILOT) — BACKEND & ADMIN-WEB
+# THIẾT KẾ KIẾN TRÚC TRỢ LÝ AI HỎI ĐÁP TÀI CHÍNH TRỰC TUYẾN (CHATBOT AI, BACKEND)
 
 > **Tài liệu đặc tả kiến trúc kỹ thuật & Báo cáo hoàn thành thi công**  
-> **Ngày lập:** 2026-09-25 · **Hoàn thành triển khai & Nghiệm thu:** 2026-09-26 (Cập nhật 2026-09-27) · **Phiên bản:** 2.2.0 (🟢 Đã triển khai xong Backend & Admin-web)  
+> **Ngày lập:** 2026-09-25 · **Hoàn thành triển khai & Nghiệm thu:** 2026-09-26 (Cập nhật 2026-09-27) · **Phiên bản:** 2.2.0 (🟢 Đã triển khai xong Backend; phần Admin-web đã gỡ 2026-11-07)  
 > **Vai trò đảm nhiệm:** Kỹ sư Fullstack Cao Cấp + AI Engineer + Senior BA  
 > **Căn cứ nguồn sự thật:** [`docs/AI/Standard_RAG.md`](./Standard_RAG.md), [`docs/Rule_Project/Data_Security.md`](../Rule_Project/Data_Security.md), [`docs/AI/LogicBusinessAI.md`](./LogicBusinessAI.md), [`Project.md`](../../Project.md), [`docs/superpowers/plans/2026-09-27-backend-ai-fixes.md`](../superpowers/plans/2026-09-27-backend-ai-fixes.md).
 
-> ⚠️ **CẬP NHẬT 2026-11-07 (đề tài NCKH, chế độ R&D) — các điểm sau THẮNG nội dung cũ bên dưới.** Mọi chỗ ghi "Gemini 3.8 Flash" ở các mục 2 đến 6 là lịch sử thiết kế. Từ 2026-11-14, mô hình Gemini dự phòng (khi không có `DEEPSEEK_API_KEY`) mặc định là `gemini-3.5-flash` (`DEFAULT_GEMINI_MODEL` trong `modules/ai/config.js`).
-> - **Nhà cung cấp LLM của chatbot:** DeepSeek `deepseek-flash`, tắt suy luận, chọn bằng `CHATBOT_LLM_PROVIDER` / `DEEPSEEK_*` (`llm/provider.config.js`). Gemini chỉ còn cho OCR, phân loại giao dịch và đường chatbot cũ (đặt `CHATBOT_LLM_PROVIDER=gemini`).
+> ⚠️ **CẬP NHẬT 2026-11-07 (đề tài NCKH, chế độ R&D) — các điểm sau THẮNG nội dung cũ bên dưới.** Từ 2026-11-24, các mục 1, 3, 5, 6, 7 đã sửa theo mã hiện hành; mục 2, phần thiết kế của mục 4, mục 8 và 9 là lịch sử, còn nhắc Gemini. Từ 2026-11-14, mô hình Gemini dự phòng (khi không có `DEEPSEEK_API_KEY`) mặc định là `gemini-3.5-flash` (`DEFAULT_GEMINI_MODEL` trong `modules/ai/config.js`).
+> - **Tên và phạm vi (2026-11-24):** trong báo cáo gọi là "Trợ lý AI hỏi đáp tài chính trực tuyến". Trợ lý được chọn công cụ tra cứu nhưng chỉ đọc dữ liệu của người hỏi, không tự đặt mục tiêu, không ghi dữ liệu, nên không gọi là AI Agent tự chủ. Đặc tả nghiệp vụ: use case 3.7.39 và BPMN-AI-01.
+> - **Nhà cung cấp LLM của chatbot:** DeepSeek V4.1 Flash, mã gọi `deepseek-flash`, tắt suy luận, cấu hình bằng `DEEPSEEK_*` (`llm/provider.config.js`). Từ 2026-12-12 chatbot **không còn đường Gemini** (biến `CHATBOT_LLM_PROVIDER` không còn được đọc): thiếu khoá hoặc DeepSeek lỗi thì ứng dụng trả lời bằng AI trên máy. Máy chủ cũng không còn dùng Gemini ở nơi nào khác. Tài khoản quản trị không còn được miễn hạn mức ngày, ngân sách tháng và trần chi phí lượt.
 > - **Admin-web không còn chatbot.** Mục 7.2 đã gỡ. Endpoint `GET /snapshot` (và `/financial-health`) đã gỡ; snapshot chỉ còn dùng nội bộ để dựng ngữ cảnh trong prompt.
 > - **Giới hạn chi phí và độ dài** (`limits/chatbot.limits.js`, ghi đè bằng biến `AI_*`): tin nhắn ≤ 1.000 ký tự; lịch sử tối đa 4 tin, mỗi tin ≤ 800 ký tự; kết quả công cụ ≤ 2.500 ký tự; đầu ra ≤ 1.024 token; tối đa 5 lời gọi công cụ mỗi vòng; 1 luồng SSE mỗi người, 30 toàn hệ thống; hạn mức 20 lượt/ngày (thứ tự từ 2026-11-16: biến `AI_DAILY_PROMPTS_BASIC` / `AI_DAILY_PROMPTS_PREMIUM` nếu đặt → `scope_config.daily_prompts` → mặc định; số ngày dữ liệu đọc tương tự với `AI_CONTEXT_WINDOW_DAYS_BASIC` / `_PREMIUM` → `scope_config.context_window_days`; Admin-web không còn cột Phạm vi; tự làm mới lúc 0 giờ giờ VN; lượt lỗi do hệ thống — rơi về máy, lỗi, bận `AI_STREAM_BUSY` — được hoàn vào đúng ngày đã trừ, người dùng tự huỷ thì không, từ 2026-11-08); **ngân sách chi phí 0,80 USD/người/tháng** (nâng từ 0,40 ngày 2026-11-08; tính 2026-11-08: 26.667 micro-USD/ngày, dùng đủ 20 lượt/ngày cả tháng khi trung bình ≤ 0,0013 USD/lượt; với trung bình đo được ≈ 0,0010 USD/lượt thì dùng được ≈ 26 lượt/ngày nên hạn mức ngày 20 là giới hạn chạm trước) tính bằng `usage` thật của nhà cung cấp (vượt thì 429 `AI_MONTHLY_BUDGET`). Các giới hạn này là giá trị tạm, chốt sau khi đo lại bằng `usage`.
 > - **Chi phí đo 2026-11-07** (deepseek-flash, giá giờ cao điểm): lượt thường ≈ 0,0011 USD (khoảng 28 đ), lượt có công cụ ≈ 0,0008 USD, từ chối lạc đề ≈ 0,0001 USD; lượt xấu nhất sau khi siết trần ≈ 0,0033 USD (cận trên khi không trúng bộ đệm ≈ 0,005 USD). Trần thiệt hại mỗi người dùng là ngân sách tháng `AI_MONTHLY_BUDGET_MICRO_USD`; hạn mức 20 lượt/ngày chỉ để chống dồn lượt. Với ngân sách 0,80 USD, nếu lượt trung bình 0,0017 USD thì ngân sách cạn sau khoảng 23 ngày.
@@ -14,12 +15,13 @@
 > - **Gọi công cụ đa bước là mặc định (2026-11-08):** mô hình được gọi công cụ nối tiếp tối đa 5 vòng, mỗi vòng tối đa 5 lời gọi; vòng lặp bị chặn bằng chi phí và ngân sách tháng, không bằng "một bước". Đường Gemini cũ vẫn một bước.
 > - **Trần chi phí mỗi lượt theo ngân sách còn lại (2026-11-08, `limits/turn-cap.js`):** trần = min(0,012 USD, max(sàn 0,002 USD, 1,5 × ngân sách tháng còn lại ÷ (số ngày còn lại × số lượt mỗi ngày))). Đã tiêu tới trần thì không mở thêm vòng công cụ nhưng vẫn trả lời. Quản trị viên dùng trần cứng 0,012 USD. Với mặc định, phần chia đều ×1,5 chỉ khoảng 0,001 USD nên đa số thời gian trần nằm ở sàn; số lượt thu hẹp chủ yếu do ngân sách tháng hết sớm hơn.
 > - **Quy ước dấu gửi LLM:** `amount` luôn dương kèm `direction` ∈ {income, expense, transfer, debt_in, debt_out}; ghi chú mã hóa được giải mã rồi mới che PII (`tools/flow.normalizer.js`).
+> - **Che số trước khi gửi LLM (2026-12-13, `utils/masking.util.js`):** số điện thoại không còn khớp giữa một dãy số dài (trước đó số tài khoản / CCCD chỉ bị che phần đuôi). Dãy 9–13 chữ số viết liền được giữ là số tiền khi theo sau có đơn vị tiền hoặc tròn nghìn, trừ khi bắt đầu bằng 0 hoặc có chữ định danh (STK, số tài khoản, CCCD, CMND, SĐT…) phía trước. Giới hạn đã chấp nhận: số tài khoản tận cùng 000 viết trơ, không kèm chữ định danh, sẽ bị coi là số tiền. Test `tests/unit/pii.masker.money.test.js`.
 > - **SSE khi lỗi:** chỉ gửi `done{fallback,reason}`, không gửi chữ dự phòng; Client-app bỏ chữ của lượt đó và rơi về AI trên máy. Endpoint `/chat` (không truyền dòng) vẫn trả thông báo bằng chữ.
 > - **Circuit breaker riêng của chatbot** (`chatbotCircuitBreaker`), chỉ đếm lỗi dịch vụ (mạng, hết giờ, 429, 5xx).
 > - **RAG từ vựng làm công cụ động (2026-11-08):** BM25 tiếng Việt thuần JS trên các đoạn của kho (`rag/vi-text.js`, `rag/bm25.js`, `rag/lexical.search.js`), mô hình tự gọi công cụ `tra_cuu_kien_thuc`; **không còn chèn sẵn tài liệu vào prompt**. Chưa có embedding và RRF: đó là nhánh thực nghiệm, xây sau khi đóng băng bản đối chứng.
-> - **Đảm bảo RAG:** (1) luật bắt buộc tra cứu trong prompt; (2) cổng ép `tool_choice` ở vòng đầu cho câu rõ ràng hỏi kiến thức (≥ 2 cặp âm tiết khớp, độ phủ ≥ 0,3, không có "của tôi/của mình"); phải quyết định trước vòng đầu vì chữ đã truyền dòng không thu hồi được; (3) mô hình không nêu nguồn nào đã tra được thì máy chủ gửi thêm nguồn của đoạn đứng đầu, ở cả hai cách phân phối. Ngưỡng đo trên kho 3 tài liệu, phải đo lại khi kho đổi.
+> - **Đảm bảo RAG:** (1) luật bắt buộc tra cứu trong prompt; (2) cổng ép `tool_choice` ở vòng đầu cho câu rõ ràng hỏi kiến thức (≥ 2 cặp âm tiết khớp, độ phủ ≥ 0,35, không có đại từ ngôi thứ nhất "tôi", "mình", "tui"; xét trên chữ còn dấu, vì bỏ dấu thì "tối thiểu", "tối đa" trùng với "tôi", nên câu gõ không dấu chỉ loại "toi" khi không đứng trong các cụm "toi da", "toi thieu", "toi uu", "toi nay", "toi gian"); phải quyết định trước vòng đầu vì chữ đã truyền dòng không thu hồi được; (3) mô hình không nêu nguồn nào đã tra được thì máy chủ gửi thêm nguồn của đoạn đứng đầu, ở cả hai cách phân phối. Ngưỡng đo trên kho 34 tài liệu, phải đo lại khi kho đổi.
 > - **Sự kiện SSE mới `event: tool`** `{name, status: 'start'|'done'}` báo công cụ đang chạy (chỉ đường truyền dòng); `done` có thêm `toolRounds`, `lookups`, `forcedLookup`, `citationAppended`. Client-app `ai_chat` hiện "Đang tra cứu kiến thức…" / "Đang xem số liệu của bạn…"; bản client cũ bỏ qua sự kiện lạ.
-> - **Kho tri thức (2026-11-08):** 14 tài liệu, 49 đoạn, mỗi tài liệu có `source`, `sourceUrl`, `checkedAt`: giảm trừ gia cảnh và biểu thuế 5 bậc 2026, cách tính thuế lương, bảo hiểm bắt buộc, bảo hiểm tiền gửi 350 triệu, quỹ khẩn cấp, trả nợ, 50/30/20, lương tối thiểu vùng 2026, trợ cấp thất nghiệp, trần lãi suất 20%/năm, nhóm nợ và nợ xấu, lãi kép, phòng lừa đảo. Số liệu và ví dụ khoá bằng `tests/unit/chatbot.kho.test.js`. Chưa có: điều kiện người phụ thuộc theo luật mới, số Điều/Khoản (chưa đọc được văn bản gốc).
+> - **Kho tri thức (2026-11-08, mở rộng ở kho v2 ngày 2026-12-02):** 34 tài liệu, 130 đoạn, mỗi tài liệu có `source`, `sourceUrl`, `checkedAt`. Tám nhóm: tiết kiệm 6, thuế 6, quản lý nợ 6, bảo hiểm 5, đầu tư 3, lao động 3, an toàn tài chính 3, ngân sách 2. Gồm giảm trừ gia cảnh và biểu thuế 5 bậc 2026, cách tính thuế lương, quyết toán thuế, bảo hiểm bắt buộc, bảo hiểm tiền gửi 350 triệu, quỹ khẩn cấp, trả nợ, 50/30/20, lương tối thiểu vùng 2026, trợ cấp thất nghiệp, trần lãi suất 20%/năm, nhóm nợ và nợ xấu, lãi kép, phòng lừa đảo, xác thực sinh trắc học, ví điện tử… Số liệu và ví dụ khoá bằng `tests/unit/chatbot.kho.test.js`.
 > - **Sửa lỗi và vận hành (2026-11-08):** che PII tên mục tiêu, hóa đơn, danh mục, bản chụp; ước tính chi phí khi huỷ/đứt/thiếu usage; luồng đóng sớm thành lỗi, câu cụt báo `truncated`; tham số công cụ hỏng không chạy công cụ; `/chat` trả 503 `AI_SERVICE_UNAVAILABLE` khi lỗi; khoản chi không danh mục được tính; bản chụp truy vấn song song (khoảng 3 s xuống 0,5–1 s trên Supabase), làm mới khi `sync.completed`, cửa sổ theo `context_window_days`; câu lạc đề bị từ chối không trừ lượt; không gắn nguồn khi mô hình nói kho chưa có. Kiểm đầu-cuối qua HTTP thật và bộ đếm trên Redis thật đều đạt.
 > - **Test:** chỉ chạy qua `npm test*` (rào `tests/setup/test-guard.js`); `npm run test:shared-db` chạy 7 tệp cần CSDL trên Supabase (ghi thật).
 > - Chính sách dữ liệu cho người dùng: [`CHINH_SACH_DU_LIEU_TRO_LY_AI.md`](./CHINH_SACH_DU_LIEU_TRO_LY_AI.md).
@@ -29,24 +31,25 @@
 ## 1. PHÂN TÍCH NGHIỆP VỤ & RANH GIỚI HỆ THỐNG (SENIOR BA)
 
 ### 1.1. Mục Tiêu & Đối Tượng Sử Dụng
-- **Mục tiêu:** Cung cấp một Trợ lý Tài chính Thông minh (AI Financial Copilot) tại Backend, đóng vai trò như một **Chuyên gia Hoạch định Tài chính Cá nhân Cấp cao (CFP - Certified Financial Planner)** hoạt động 24/7. Trợ lý có khả năng:
+- **Mục tiêu:** Cung cấp Trợ lý AI hỏi đáp tài chính tại Backend, trả lời theo phong cách chuyên gia hoạch định tài chính cá nhân (CFP). Trợ lý có khả năng:
   1. Trò chuyện tự nhiên, tiếp nhận mọi câu hỏi mở, tâm sự tài chính, các tình huống giả định ("Nếu tôi mua nhà...", "Tôi vừa có khoản thưởng 20 triệu thì nên làm gì?").
-  2. Vận dụng tư duy suy luận đa chiều (Deep Reasoning & Critical Thinking) để phân tích hành vi chi tiêu, phát hiện điểm bất hợp lý và đưa ra lời khuyên tài chính chiến lược mang tính cá nhân hóa cao.
-  3. Cung cấp tri thức tài chính, giải thích luật thuế TNCN, quy tắc phân bổ ngân sách chuẩn (50/30/20, 6 chiếc lọ).
+  2. Phân tích chi tiêu dựa trên bản tóm tắt tài chính và số liệu tra được, đưa lời khuyên theo tình hình của người hỏi.
+  3. Trả lời kiến thức tài chính (thuế TNCN, bảo hiểm, quy tắc 50/30/20…) từ kho 34 tài liệu có nguồn.
 - **Đối tượng sử dụng:**
-  - Người dùng Mobile App (Client-app) khi có kết nối mạng trực tuyến.
-  - Quản trị viên / Người dùng trên Admin Web.
+  - Người dùng Mobile App (Client-app) khi có mạng, thuộc gói có quyền `ai_assistant`. Admin-web không có chatbot.
 
 ### 1.2. Phân Định Ranh Giới Dữ Liệu & Ràng Buộc Pháp Lý Bắt Buộc
 Tuân thủ tuyệt đối **Nghị định 13/2023/NĐ-CP** và nguyên tắc **F1** (`Data_Security.md`, PO chốt ngày 2026-09-23):
-- **TUYỆT ĐỐI KHÔNG index dữ liệu cá nhân của người dùng vào Vector Database.** Không nhúng lịch sử giao dịch, số dư, ghi chú ví của User vào các bảng embedding tập trung trên server.
-- **Nguyên tắc "Tấm Khiên Riêng Tư" (Privacy Shield & Quyết định F1):** AI bên ngoài (Google Gemini) **không thể và không được phép** nhìn thấy dữ liệu định danh cá nhân (PII) thô (họ tên, số tài khoản, số điện thoại, số thẻ, số CCCD, OTP/CVV, email). Mọi chuỗi văn bản và ghi chú giao dịch đều được chạy qua bộ lọc PII Masking toàn diện (`masking.util.js` & `pii.masker.js`), tự động giải mã AES nếu cần trước khi làm mờ.
-- **Tổng hợp & Ẩn danh hóa 100% trước khi đưa vào AI:** Dữ liệu tài chính cá nhân được Backend xử lý, gom nhóm theo danh mục, tính toán tỷ lệ % và ẩn danh hóa (Anonymized & Aggregated Snapshot) trước khi đưa vào ngữ cảnh suy luận của LLM. Khi Gemini gọi công cụ On-demand (ví dụ xem chi tiết danh mục), số tiền và ghi chú giao dịch đã được làm mờ PII mới được cung cấp.
-- **Dữ liệu lập chỉ mục Vector Database (RAG):** **CHỈ LƯU TRỮ TRI THỨC TÀI CHÍNH TĨNH / CHUNG** (Luật thuế TNCN, mẹo tiết kiệm, kiến thức đầu tư cơ bản, quy tắc tài chính).
+- **TUYỆT ĐỐI KHÔNG lập chỉ mục dữ liệu cá nhân của người dùng.** Hiện không có cơ sở dữ liệu vector; kho tri thức chỉ được tìm theo từ khóa.
+- **Nguyên tắc "Tấm Khiên Riêng Tư" (Privacy Shield & Quyết định F1):** Dịch vụ LLM bên ngoài **không thể và không được phép** nhìn thấy dữ liệu định danh cá nhân (PII) thô (họ tên, số tài khoản, số điện thoại, số thẻ, số CCCD, OTP/CVV, email). Mọi chuỗi văn bản và ghi chú giao dịch đều được chạy qua bộ lọc PII Masking toàn diện (`masking.util.js` & `pii.masker.js`), tự động giải mã AES nếu cần trước khi làm mờ.
+- **Tổng hợp & Ẩn danh hóa 100% trước khi đưa vào AI:** Dữ liệu tài chính cá nhân được Backend xử lý, gom nhóm theo danh mục, tính toán tỷ lệ % và ẩn danh hóa (Anonymized & Aggregated Snapshot) trước khi đưa vào ngữ cảnh suy luận của LLM. Khi dịch vụ LLM gọi công cụ On-demand (ví dụ xem chi tiết danh mục), dữ liệu trả về gồm số tiền chính xác và ghi chú đã che PII.
+- **Dữ liệu lập chỉ mục cho RAG (BM25):** **CHỈ LƯU TRỮ TRI THỨC TÀI CHÍNH TĨNH / CHUNG** (Luật thuế TNCN, bảo hiểm, lãi suất, phương pháp trả nợ, quy tắc tài chính).
 
 ---
 
 ## 2. QUÁ TRÌNH TIẾN HÓA KIẾN TRÚC & PHÂN TÍCH ĐÁNH ĐỔI (TRADEOFF ANALYSIS)
+
+> ⚠️ Lịch sử thiết kế (2026-09), khi dự kiến dùng Gemini. Các số TTFT trong mục này là ước lượng lúc thiết kế, chưa đo.
 
 Để tìm ra kiến trúc tối ưu nhất phục vụ cho báo cáo và triển khai thực tế, hệ thống đã trải qua quá trình nghiên cứu, phản biện và so sánh giữa 4 mô hình kiến trúc:
 
@@ -119,44 +122,45 @@ Tuân thủ tuyệt đối **Nghị định 13/2023/NĐ-CP** và nguyên tắc *
 ```mermaid
 flowchart TD
     %% TẦNG 1: GIAO DIỆN CLIENT
-    subgraph CLIENT ["1. CLIENT LAYER (Trò chuyện tự do không giới hạn)"]
-        UI["Mobile App & Web Admin<br/>Hỏi bất kỳ: tâm sự, giả định, phân tích"]
+    subgraph CLIENT ["1. CLIENT LAYER"]
+        UI["Mobile App<br/>Câu hỏi về tiền của người dùng và kiến thức tài chính"]
         SSE["SSE Consumer (Streaming UI)<br/>Hiển thị chữ chạy theo thời gian thực"]
     end
 
     %% TẦNG 2: BACKEND PRIVACY SHIELD & AGGREGATOR
     subgraph SHIELD ["2. BACKEND PRIVACY SHIELD & CONTEXT AGGREGATOR"]
         Auth["JWT Authenticate<br/>Trích xuất idaccount"]
-        RateLimit["Redis Token-Bucket Limiter<br/>Giới hạn 15 req/phút / user"]
+        RateLimit["Giới hạn<br/>Gói · 15 req/phút · lượt ngày · ngân sách tháng"]
+        Scope["Lọc phạm vi<br/>Chặn tiêm lệnh; câu nghi lạc đề cho LLM xét lại một lần"]
         SnapshotEngine["Financial Health Aggregator<br/>Tính sẵn tỷ lệ 50/30/20, Top chi tiêu, Điểm FHS"]
         PIIMasker["PII Masking & Anonymizer<br/>Che STK, SĐT, email, CCCD, OTP, số thẻ (Luhn), họ tên người dùng; số tiền giao dịch gửi chính xác"]
     end
 
     %% TẦNG 3: SUY LUẬN & TƯ VẤN CHIẾN LƯỢC
-    subgraph REASONING ["3. REASONING & ADVICE CORE (GEMINI 3.8 FLASH)"]
-        Context["Context Assembler<br/>System Prompt CFP + Anonymized Snapshot + Knowledge"]
-        LLM["Google Gemini 3.8 Flash<br/>Deep Reasoning · Strict Grounding · Temp 0.1"]
+    subgraph REASONING ["3. DỊCH VỤ LLM"]
+        Context["Context Assembler<br/>System Prompt CFP + Anonymized Snapshot + Lịch sử"]
+        LLM["DeepSeek deepseek-flash<br/>Tắt suy luận · Strict Grounding · Temp 0.1 · tối đa 5 vòng công cụ"]
     end
 
     %% TẦNG 4: ĐÀO SÂU CHI TIẾT & TRI THỨC TĨNH
     subgraph DRILLDOWN ["4. ON-DEMAND DRILLDOWN & KNOWLEDGE ENGINE"]
         subgraph TOOLS ["On-Demand Aggregation Tools (Chỉ gọi khi cần chi tiết)"]
-            ToolReg["Financial Tools Registry<br/>6 công cụ truy vấn có cấu trúc"]
+            ToolReg["Financial Tools Registry<br/>4 công cụ số liệu, chỉ đọc"]
             Prisma["Prisma Executor<br/>WHERE idaccount = user_id"]
             DB[("PostgreSQL CSDL")]
         end
 
-        subgraph RAG ["Standard RAG Engine (Tri Thức Tĩnh Chung)"]
-            Hybrid["Hybrid Search (Dense + BM25Okapi)"]
-            RRF["Hợp nhất RRF k=60 & Re-rank"]
-            VectorStore[("Knowledge Base (HNSW)<br/>Luật thuế TNCN, Quy tắc 50/30/20")]
+        subgraph RAG ["Công cụ tra_cuu_kien_thuc (RAG từ vựng)"]
+            BM25["BM25 tiếng Việt, top 3 đoạn kèm nguồn"]
+            KB[("Kho 34 tài liệu, 130 đoạn")]
         end
     end
 
     %% LUỒNG DỮ LIỆU
     UI -->|"1. POST /api/ai/chatbot/chat/stream (Open Query)"| Auth
     Auth --> RateLimit
-    RateLimit --> SnapshotEngine
+    RateLimit --> Scope
+    Scope --> SnapshotEngine
     SnapshotEngine --> PIIMasker
     PIIMasker --> Context
     UI -.-> Context
@@ -164,16 +168,15 @@ flowchart TD
     Context --> LLM
     LLM -->|"Pha 1: Đã đủ dữ liệu ẩn danh vĩ mô"| LLM
     LLM -->|"Pha 2a: Cần đào sâu số liệu quá khứ"| ToolReg
-    LLM -->|"Pha 2b: Cần tra cứu luật thuế/tri thức"| Hybrid
+    LLM -->|"Pha 2b: Cần tra cứu kiến thức"| BM25
 
     ToolReg --> Prisma
     Prisma <--> DB
     Prisma --> PIIMasker
     PIIMasker --> Context
 
-    Hybrid <--> VectorStore
-    Hybrid --> RRF
-    RRF --> Context
+    BM25 <--> KB
+    BM25 --> Context
 
     LLM ==>|"Stream Token (text/event-stream)"| SSE
     SSE --> UI
@@ -233,7 +236,7 @@ flowchart TD
   - Luôn đưa ra lời khuyên theo công thức **"Nhận định $\rightarrow$ Phân tích tác động $\rightarrow$ 2-3 Hành động cụ thể (Actionable Steps)"**.
 
 #### Kỹ thuật Prompting chuẩn:
-- **In-Context Chain-of-Thought (CoT):** Yêu cầu mô hình tự suy luận logic các bước trong khối `thought` trước khi sinh câu trả lời.
+- **Suy luận tắt** (`thinking: disabled`): không có khối `thought`; chữ đầu về nhanh và `temperature` có tác dụng.
 - **Strict Grounding:** Chỉ lập luận dựa trên Snapshot và dữ liệu cung cấp; tuyệt đối không tự bịa đặt các khoản tiền không có thật.
 - **Low Temperature:** Đặt $0.1$ để phản hồi nhất quán, chặt chẽ, không bị ảo giác.
 
@@ -245,10 +248,11 @@ Khi người dùng muốn đào sâu vào chi tiết cụ thể mà Snapshot ch�
 
 | Tên Tool | Tham số đầu vào | Chức năng nghiệp vụ | Ràng buộc bảo mật |
 |---|---|---|---|
-| `get_category_transactions` | `categoryName`, `limit` (max 10), `timeRange` | Lấy danh sách giao dịch lớn nhất hoặc gần nhất của 1 danh mục. | Bắt buộc `idaccount`. Che PII ghi chú qua `maskTransactionDescription`. |
-| `compare_spending_periods` | `period1`, `period2`, `category` | So sánh chi tiêu giữa 2 mốc thời gian (ví dụ: tháng này vs tháng trước). | Dữ liệu trả về dạng chênh lệch tổng và %. |
-| `get_bill_details` | `status` (unpaid/all), `daysAhead` | Chi tiết các hóa đơn sắp đến hạn thanh toán trong tuần. | Chỉ lấy hạn nợ và số tiền làm tròn, không kèm thông tin thẻ tín dụng. |
-| `get_goal_simulation` | `goalId`, `monthlyContribution` | Giả lập thời gian hoàn thành mục tiêu tiết kiệm với mức đóng góp mới. | Ràng buộc `idaccount`. |
+| `get_category_transactions` | `categoryName`, `limit` (max 10), `sortBy` | Lấy danh sách giao dịch lớn nhất hoặc gần nhất của 1 danh mục. | Bắt buộc `idaccount`. Che PII ghi chú qua `maskTransactionDescription`. |
+| `compare_spending_periods` | `categoryName`, `daysAgo1`, `daysAgo2` | So sánh chi tiêu giữa 2 mốc thời gian (ví dụ: tháng này vs tháng trước). | Dữ liệu trả về dạng chênh lệch tổng và %. |
+| `get_bill_details` | `status` (Pending/All), `daysAhead` | Chi tiết các hóa đơn sắp đến hạn thanh toán trong tuần. | Chỉ lấy hạn nợ và số tiền làm tròn, không kèm thông tin thẻ tín dụng. |
+| `get_goal_simulation` | `goalName`, `monthlyContribution` | Giả lập thời gian hoàn thành mục tiêu tiết kiệm với mức đóng góp mới. | Ràng buộc `idaccount`. |
+| `tra_cuu_kien_thuc` | `query` | Tra kho kiến thức tài chính, trả tối đa 3 đoạn kèm nguồn. | Không nhận số liệu hay thông tin cá nhân. |
 
 ---
 
@@ -269,7 +273,7 @@ Khi người dùng muốn đào sâu vào chi tiết cụ thể mà Snapshot ch�
 > | U-Shaped Context Ordering | Không áp cho RAG (chỉ phân loại giao dịch dùng) | Kết quả công cụ đã xếp theo điểm, tối đa 3 đoạn | Không trong đề tài này |
 > | Trích dẫn nguồn `[Nguồn: …]` | **Có**: công cụ trả chuỗi `citation`; mô hình quên thì máy chủ gắn nguồn của đoạn đứng đầu | | |
 > | Đánh giá Ragas (Faithfulness, Context Precision/Recall…) | Không có lần đánh giá nào | Chưa có bộ câu hỏi có nhãn | **Có**, là chỉ số của thực nghiệm (tự tính hoặc dùng Ragas ngoại tuyến) |
-> | `invalidateSnapshotCache` khi có giao dịch mới (mục 5) | Hàm có nhưng **không nơi nào gọi**; snapshot có thể cũ tối đa 120 giây | Chưa nối vào luồng ghi giao dịch | Thấp; sửa riêng nếu cần |
+> | `invalidateSnapshotCache` khi có giao dịch mới (mục 5) | **Có**: xoá đệm khi có sự kiện `sync.completed` (`listenForChanges`) | | Không |
 > | TTFT < 800 ms (mục 6) | Đo 2026-11-07 với DeepSeek: trung bình khoảng 0,8 s (0,3 đến 1,7 s), chưa phải cam kết | Chưa đo trước đây | Đo lại trong thực nghiệm |
 
 Tri thức tài chính chung/tĩnh (Luật thuế TNCN, mẹo chi tiêu, biểu thuế lũy tiến) được thiết kế theo tài liệu [`docs/AI/Standard_RAG.md`](./Standard_RAG.md):
@@ -301,26 +305,26 @@ Khi số lượng lớn người dùng cùng chat với AI, hệ thống áp d�
                     (Chặn spam 429)                 (Cache hit FHS)
                            │                               │
                            ▼                               ▼
-                 [Connection Pool Pg] ──▶ [Gemini 3.8 Flash + Circuit Breaker]
+                 [Connection Pool Pg] ──▶ [Dịch vụ LLM + Circuit Breaker]
 ```
 
 1. **Redis Token-Bucket Rate Limiter (15 req/phút):**
    - 15 request / phút / idaccount. Triển khai bằng Redis Hash & Lua script nguyên tử, hỗ trợ cơ chế In-Memory Token Bucket Graceful Fallback nếu Redis ngoại tuyến.
 2. **Bộ nhớ đệm Snapshot Cache (Redis TTL 120s):**
-   - Bản chụp sức khỏe tài chính vĩ mô được lưu đệm 120 giây (2 phút) trên Redis theo key `cache:snapshot:{idaccount}` nhằm giảm tải 80% truy vấn tính toán nặng tới PostgreSQL trong suốt phiên đàm thoại. Tự động xóa đệm (`invalidateSnapshotCache`) khi phát sinh giao dịch mới.
+   - Bản chụp sức khỏe tài chính vĩ mô được lưu đệm 120 giây (2 phút) trên Redis theo key `cache:snapshot:{idaccount}` nhằm giảm tải 80% truy vấn tính toán nặng tới PostgreSQL trong suốt phiên đàm thoại. Tự động xóa đệm khi đồng bộ xong (`sync.completed`).
 3. **Quản lý tài nguyên & Bộ ngắt mạch (Circuit Breaker):**
-   - Connection Pool PostgreSQL `max: 20`, giải phóng ngay sau câu lệnh SELECT.
-   - **Gemini Circuit Breaker:** Khi phát hiện 5 lỗi liên tiếp trong 60 giây, mạch tự động chuyển sang trạng thái OPEN trong 30 giây, ngắt các request tiếp theo và chuyển sang thông báo Fallback minh bạch, chống cascade failure cho toàn hệ thống.
+   - Connection Pool PostgreSQL mặc định `max: 10` (`PG_POOL_MAX`), giải phóng ngay sau câu lệnh SELECT.
+   - **Circuit Breaker riêng của chatbot:** 5 lỗi dịch vụ liên tiếp trong 60 giây thì mở mạch 30 giây; trong lúc đó máy chủ gửi `done{fallback}` và Client-app chuyển sang AI trên máy.
 
 ---
 
-## 6. TỐI ƯU HÓA TỐC ĐỘ PHẢN HỒI (LOW LATENCY — TTFT < 800MS)
+## 6. TỐC ĐỘ PHẢN HỒI
 
 1. **Giao thức Server-Sent Events (SSE Streaming):**
-   - Endpoint `POST /api/ai/chatbot/chat/stream` đẩy từng token từ Google Gemini 3.8 Flash về Client ngay khi vừa sinh ra.
-   - Thời gian xuất hiện ký tự đầu tiên (**Time To First Token - TTFT**) đạt mức **$< 800\text{ms}$**.
+   - Endpoint `POST /api/ai/chatbot/chat/stream` đẩy từng mẩu chữ từ dịch vụ LLM về Client ngay khi vừa sinh ra.
+   - Thời gian xuất hiện ký tự đầu tiên (**Time To First Token - TTFT**) đo 2026-11-07 với DeepSeek trung bình khoảng 0,8 s (0,3 đến 1,7 s); lượt có gọi công cụ lâu hơn. Đây là số đo, không phải cam kết.
 2. **Xử lý ngắt kết nối (Client Disconnect Handler):**
-   - Lắng nghe sự kiện `req.on('close')`: Khi người dùng tắt app hoặc bấm "Dừng", Backend lập tức ngắt stream của Gemini để tiết kiệm token và giải phóng RAM máy chủ.
+   - Lắng nghe sự kiện `req.on('close')`: Khi người dùng tắt app hoặc bấm "Dừng", Backend lập tức ngắt stream của dịch vụ LLM để tiết kiệm token và giải phóng RAM máy chủ.
 
 ---
 
@@ -332,13 +336,14 @@ Khi số lượng lớn người dùng cùng chat với AI, hệ thống áp d�
 src/Backend/modules/ai/features/chatbot/
 ├── chatbot.controller.js          # Tiếp nhận HTTP request, thiết lập text/event-stream, bắt req.on('close')
 ├── chatbot.routes.js              # Định tuyến: POST /chat/stream, POST /chat, POST /reset (đã gỡ GET /snapshot)
-├── chatbot.service.js             # Nhạc trưởng điều phối: Snapshot -> RAG -> Prompt -> LLM (DeepSeek/Gemini) -> Tools -> Fallback
+├── chatbot.service.js             # Nhạc trưởng điều phối: Snapshot -> RAG -> Prompt -> LLM (DeepSeek) -> Tools -> Fallback
 ├── chatbot.validation.js          # Kiểm tra message (≤ 1.000 ký tự) và LÀM SẠCH history (4 tin × 800 ký tự)
 ├── limits/
 │   ├── chatbot.limits.js          # Cấu hình giới hạn tập trung (biến AI_*)
 │   ├── request-sanitizer.js       # Cắt lịch sử trước khi che PII / gửi LLM
 │   ├── usage-quota.js             # Hạn mức lượt hỏi theo ngày (giờ VN, Redis + bộ nhớ)
 │   ├── usage-cost.js              # Công thức chi phí từ usage (micro-USD)
+│   ├── turn-cap.js                # Trần chi phí mỗi lượt theo ngân sách còn lại
 │   ├── usage-budget.js            # Ngân sách chi phí theo tháng mỗi người dùng
 │   ├── quota.middleware.js        # Chặn 429: AI_MONTHLY_BUDGET, AI_DAILY_LIMIT
 │   └── stream-guard.js            # Giới hạn luồng SSE đồng thời
@@ -346,7 +351,8 @@ src/Backend/modules/ai/features/chatbot/
 │   ├── deepseek.provider.js       # Gọi DeepSeek (OpenAI-compatible), truyền dòng, ghép tool_calls, phân loại lỗi
 │   └── provider.config.js         # Chọn nhà cung cấp và mô hình
 ├── scope/
-│   └── scope-guard.js             # Lọc quy tắc: chặn việc ngoài phạm vi và tiêm lệnh trước khi gọi LLM
+│   ├── scope-guard.js             # Lọc quy tắc: chặn tiêm lệnh, gắn cờ câu lạc đề
+│   └── scope-confirm.js           # LLM xét lại một lần câu bị gắn cờ lạc đề
 ├── rate-limiter/
 │   └── redis-token-bucket.js      # Redis Token-Bucket Limiter 15 req/phút (kèm Graceful In-memory Fallback)
 ├── resilience/
@@ -357,18 +363,16 @@ src/Backend/modules/ai/features/chatbot/
 │   └── pii.masker.js              # Che giấu số tài khoản, số điện thoại, thẻ tín dụng (Luhn), CCCD, OTP, Họ tên và làm mờ snapshot
 ├── rag/
 │   ├── data/
-│   │   ├── thue_tncn_2026.json    # Biểu thuế TNCN lũy tiến từng phần 7 bậc và mức giảm trừ gia cảnh hiện hành
-│   │   ├── quy_tac_50_30_20.json  # Quy tắc phân bổ 50% Thiết yếu, 30% Linh hoạt, 20% Tích lũy & 6 chiếc lọ
-│   │   └── quan_ly_no_an_toan.json# Phương pháp trả nợ Tuyết Lở (Avalanche) và Hòn Tuyết Lăn (Snowball)
+│   │   └── *.json                 # 34 tài liệu kiến thức có source, sourceUrl, checkedAt
 │   ├── vi-text.js                 # Chuẩn hóa, tách âm tiết + cặp âm tiết, từ dừng tiếng Việt
 │   ├── bm25.js                    # BM25 thuần JS
 │   └── lexical.search.js          # Chia đoạn, truy hồi từ vựng, cổng ép tra cứu (chưa có RRF / embedding: nhánh thực nghiệm)
 ├── tools/
-│   ├── financial.tools.js         # Khai báo 5 Tools kiểu Gemini gồm tra_cuu_kien_thuc (llm/deepseek.provider.js chuyển sang JSON Schema chuẩn)
+│   ├── financial.tools.js         # Khai báo 5 Tools (kiểu dữ liệu viết hoa) gồm tra_cuu_kien_thuc (llm/deepseek.provider.js chuyển sang JSON Schema chuẩn)
 │   ├── flow.normalizer.js         # Chuẩn hóa chiều dòng tiền: amount dương + direction
 │   └── tools.executor.js          # Query Prisma scoped idaccount; giải mã ghi chú rồi che PII; chỉ lấy khoản chi
 └── prompts/
-    └── advisor.system.prompt.js   # System Prompt CFP, CoT, Strict Grounding và định dạng trích dẫn nguồn
+    └── advisor.system.prompt.js   # System Prompt CFP, luật phạm vi, luật tra cứu, Strict Grounding và định dạng trích dẫn nguồn
 ```
 
 ### 7.2. Admin-Web — ĐÃ GỠ (2026-11-07)
@@ -400,7 +404,7 @@ Chatbot phục vụ người dùng cuối, không dành cho quản trị viên. 
   X-Accel-Buffering: no
 
   event: meta
-  data: {"snapshotLoaded":true,"healthScore":75,"snapshot":{"period":"Tháng 9/2026","financialHealthScore":75,"budgetAllocation":{"needs_essential":"50%","wants_lifestyle":"30%","savings_debt":"20%"},"spendingInsights":{"topExpenseCategories":[{"category":"Ăn uống","percentage":35,"trendVsLastMonth":"0%"}],"overBudgetAlerts":[]},"liquidityAndObligations":{"emergencyFundMonths":2.1,"upcomingBillsIn7DaysCount":0,"hasHighInterestDebt":false,"activeSavingsGoalsCount":1}}}
+  data: {"snapshotLoaded":true,"healthScore":75,"snapshot":{"period":"Tháng 9/2026","financialHealthScore":75,"budgetAllocation":{"needs_essential":"50%","wants_lifestyle":"30%","savings_debt":"20%"},"spendingInsights":{"topExpenseCategories":[{"category":"Ăn uống","percentage":35,"trendVsLastMonth":"0%"}],"overBudgetAlerts":[]},"liquidityAndObligations":{"emergencyFundMonths":2.1,"upcomingBillsIn7DaysCount":0,"debtToIncomeRatio":0.12,"activeSavingsGoalsCount":1}}}
 
   event: tool
   data: {"name":"get_category_transactions","status":"start"}
@@ -444,7 +448,7 @@ Không còn nơi nào gọi (Client-app không dùng, Admin-web đã gỡ chatbo
       "liquidityAndObligations": {
         "emergencyFundMonths": 2.1,
         "upcomingBillsIn7DaysCount": 0,
-        "hasHighInterestDebt": false,
+        "debtToIncomeRatio": 0.12,
         "activeSavingsGoalsCount": 1
       }
     },
@@ -455,6 +459,8 @@ Không còn nơi nào gọi (Client-app không dùng, Admin-web đã gỡ chatbo
 ---
 
 ## 8. LỘ TRÌNH 4-PHASE DELIVERY WORKFLOW (ĐÃ HOÀN TẤT 100%)
+
+> ⚠️ Lịch sử thi công 2026-09. Từ đó đã đổi: LLM sang DeepSeek, `hybrid.search.js` thành `lexical.search.js` (BM25), dự phòng phía máy chủ không còn sinh số liệu, Admin-web gỡ chatbot.
 
 1. **Phase 1: Scope & Plan (✅ Đã hoàn tất):** PO duyệt kiến trúc Giải pháp 3 tại `docs/AI/ChatbotAI.md` và lập Master Plan tại `docs/superpowers/plans/2026-09-26-chatbot-ai-backend-admin-implementation.md`.
 2. **Phase 2: TDD & Execution (✅ Đã hoàn tất):**
@@ -475,6 +481,8 @@ Không còn nơi nào gọi (Client-app không dùng, Admin-web đã gỡ chatbo
 
 ## 9. BÁO CÁO KẾT QUẢ TRIỂN KHAI THỰC TẾ & NGHIỆM THU (BACKEND & ADMIN-WEB)
 
+> ⚠️ Ảnh chụp lúc nghiệm thu lần đầu; số test và số tài liệu kho nay đã khác (kho nay có 34 tài liệu).
+>
 > **Thời điểm nghiệm thu:** 2026-09-26  
 > **Trạng thái:** 🟢 ĐÃ HOÀN THÀNH 100% & SẴN SÀNG SỬ DỤNG
 
@@ -485,8 +493,8 @@ Không còn nơi nào gọi (Client-app không dùng, Admin-web đã gỡ chatbo
 | **Privacy Shield** | `src/Backend/modules/ai/features/chatbot/privacy/pii.masker.js` | Che giấu STK, SĐT, thẻ (Luhn), email; làm mờ Snapshot theo Nghị định 13/2023/NĐ-CP. |
 | **Snapshot Engine** | `src/Backend/modules/ai/features/chatbot/snapshot/financial.snapshot.service.js` | Giải quyết triệt để **Chức năng 7 (Lối A)**; tính thu nhập chuẩn `thuNhapCua`, phân bổ 50/30/20, quỹ khẩn cấp, điểm FHS thang 100. |
 | **On-Demand Tools** | `src/Backend/modules/ai/features/chatbot/tools/financial.tools.js`<br>`tools.executor.js` | 4 công cụ đào sâu Function Calling scoped `idaccount` từ JWT token. |
-| **Static RAG (BM25)** | `src/Backend/modules/ai/features/chatbot/rag/lexical.search.js`, `bm25.js`, `vi-text.js`<br>`src/Backend/modules/ai/features/chatbot/rag/data/*.json` | Nạp 3 cẩm nang, chia đoạn, truy hồi BM25, mô hình gọi qua công cụ `tra_cuu_kien_thuc` (chưa có RRF/embedding; xem bảng trạng thái ở mục 4). |
-| **LLM Orchestrator** | `src/Backend/modules/ai/features/chatbot/chatbot.service.js` | Chọn nhà cung cấp (DeepSeek mặc định khi có khóa, Gemini đường cũ), SSE Stream, vòng lặp Tool Calling, dự phòng khi API lỗi. |
+| **Static RAG (BM25)** | `src/Backend/modules/ai/features/chatbot/rag/lexical.search.js`, `bm25.js`, `vi-text.js`<br>`src/Backend/modules/ai/features/chatbot/rag/data/*.json` | Nạp 34 tài liệu, chia 130 đoạn, truy hồi BM25, mô hình gọi qua công cụ `tra_cuu_kien_thuc` (chưa có RRF/embedding; xem bảng trạng thái ở mục 4). |
+| **LLM Orchestrator** | `src/Backend/modules/ai/features/chatbot/chatbot.service.js` | Gọi DeepSeek, SSE Stream, vòng lặp Tool Calling, dự phòng khi API lỗi. |
 | **Controller & Routes** | `src/Backend/modules/ai/features/chatbot/chatbot.controller.js`<br>`chatbot.routes.js` | Header SSE `text/event-stream`, Rate limiter 15 req/phút/user, bắt `req.on('close')`. |
 | ~~Admin API Client / Admin UI Copilot / Admin Navigation~~ | ~~`src/Admin-web/...`~~ | **Đã gỡ 2026-11-07** (chatbot phục vụ người dùng cuối, không dành cho quản trị viên). |
 

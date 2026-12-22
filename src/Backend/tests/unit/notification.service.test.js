@@ -21,12 +21,6 @@ describe('NotificationService — Xử lý sự kiện EventBus & Phát Realtime
     notificationService.setStore(mockStore);
 
     // Mock các socket emitter để bắt sự kiện
-    socket.emitOcrCompleted = (idaccount, data) => {
-      emittedSocketEvents.push({ event: 'ocr.completed', idaccount, data });
-    };
-    socket.emitOcrDuplicate = (idaccount, data) => {
-      emittedSocketEvents.push({ event: 'ocr.duplicate', idaccount, data });
-    };
     socket.emitAdminNotification = (data) => {
       emittedSocketEvents.push({ event: 'admin.notification', data });
     };
@@ -35,29 +29,8 @@ describe('NotificationService — Xử lý sự kiện EventBus & Phát Realtime
     };
   });
 
-  it('1. Khởi tạo listeners và xử lý sự kiện ocr.completed: lưu Store & phát Socket', async () => {
+  it('1. Khởi tạo listeners', async () => {
     await notificationService.initNotificationListeners();
-
-    // Giả lập phát sự kiện từ AI OCR module
-    await eventBus.publish('ocr.completed', {
-      idaccount: 101,
-      document_type: 'invoice',
-      detected_type: 'Purchase',
-      merchant_name: 'Circle K',
-      total_amount: 55000,
-    });
-
-    // 1. Kiểm tra Socket đã phát
-    const socketEvent = emittedSocketEvents.find((e) => e.event === 'ocr.completed');
-    assert.ok(socketEvent, 'Phải phát socket ocr.completed');
-    assert.strictEqual(socketEvent.idaccount, 101);
-    assert.ok(socketEvent.data.message.includes('Circle K'));
-
-    // 2. Kiểm tra Store đã lưu thông báo
-    const userNotifs = await mockStore.getNotifications(101);
-    assert.strictEqual(userNotifs.total, 1);
-    assert.strictEqual(userNotifs.notifications[0].type, 'OcrCompleted');
-    assert.strictEqual(userNotifs.notifications[0].isRead, false);
   });
 
   it('2. Xử lý sự kiện cảnh báo quá tải system.overload: lưu Admin Store & phát admin.notification', async () => {

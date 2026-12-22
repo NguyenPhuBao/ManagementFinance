@@ -1,20 +1,10 @@
 /**
- * Chọn và cấu hình nhà cung cấp LLM CHỈ cho Chatbot AI.
- * Phân loại giao dịch và OCR vẫn dùng cấu hình Gemini riêng của chúng (biến `GEMINI_*`), không đi qua đây.
- *
- *   CHATBOT_LLM_PROVIDER = deepseek | gemini   (chỉ định rõ thì theo chỉ định)
- *   không chỉ định → có DEEPSEEK_API_KEY thì deepseek, ngược lại gemini (triển khai chưa kịp đặt khoá không bị vỡ)
+ * Cấu hình dịch vụ LLM CHỈ cho Chatbot AI (DeepSeek).
  */
 
 const { DEFAULT_BASE_URL } = require('./deepseek.provider');
 
 const DEFAULT_DEEPSEEK_MODEL = 'deepseek-flash';
-
-function resolveProvider(env = process.env) {
-  const explicit = String(env.CHATBOT_LLM_PROVIDER || '').trim().toLowerCase();
-  if (explicit === 'deepseek' || explicit === 'gemini') return explicit;
-  return env.DEEPSEEK_API_KEY ? 'deepseek' : 'gemini';
-}
 
 function getDeepseekConfig(env = process.env) {
   return {
@@ -24,4 +14,4 @@ function getDeepseekConfig(env = process.env) {
   };
 }
 
-module.exports = { resolveProvider, getDeepseekConfig, DEFAULT_DEEPSEEK_MODEL };
+module.exports = { getDeepseekConfig, DEFAULT_DEEPSEEK_MODEL };

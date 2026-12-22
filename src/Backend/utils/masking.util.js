@@ -153,6 +153,26 @@ function escapeRegExp(string) {
   return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+// Chữ báo rằng dãy số đứng sau là số định danh. Không tính chữ đã nằm trong nhãn che ([STK], [SĐT]…).
+const CHU_DINH_DANH = '(?<![\\p{L}\\[])(?:stk|tk|tài khoản|tai khoan|account|cccd|cmnd|căn cước|can cuoc|chứng minh|sđt|sdt|điện thoại|dien thoai|mã số thuế|mst)(?![\\p{L}\\]])';
+// Đứng ngay trước số ("STK: …", "số tài khoản của tôi là …"): luôn là số định danh, kể cả khi theo sau có chữ "đồng".
+const DINH_DANH_SAT = new RegExp(`${CHU_DINH_DANH}(?:\\s+(?:số|so))?(?:\\s+(?:của|cua)\\s+(?:tôi|toi|mình|minh|em|anh|chị|chi))?(?:\\s+(?:là|la))?\\s*[:=#.\\-]?\\s*$`, 'iu');
+// Ở gần phía trước, trong cùng vế câu và không chen số khác ("stk vietcombank …").
+const DINH_DANH_GAN = new RegExp(`${CHU_DINH_DANH}[^\\d\\[\\],;.!?\\n]{0,30}$`, 'iu');
+const DON_VI_TIEN = /^\s*(?:đồng|dong|đ|vnđ|vnd)(?![\p{L}\p{N}])/iu;
+
+/**
+ * Dãy 9–13 chữ số viết liền là số tiền khi theo sau có đơn vị tiền, hoặc tròn nghìn và không có chữ định danh phía trước.
+ * Không chắc thì coi là số định danh (che). Số bắt đầu bằng 0 (điện thoại, CCCD) và dạng 84… 11 chữ số không bao giờ là tiền.
+ */
+function laSoTien(so, viTri, ca) {
+  if (so[0] === '0' || so.length > 13 || (so.length === 11 && so.startsWith('84'))) return false;
+  const truoc = ca.slice(Math.max(0, viTri - 60), viTri).normalize('NFC');
+  if (DINH_DANH_SAT.test(truoc)) return false;
+  if (DON_VI_TIEN.test(ca.slice(viTri + so.length).normalize('NFC'))) return true;
+  return so.endsWith('000') && !DINH_DANH_GAN.test(truoc);
+}
+
 /**
  * Che bớt PII và dữ liệu nhạy cảm trong mô tả giao dịch trước khi gửi sang Cloud LLM
  * Tuân thủ Data_Security.md & Nghị định 13/2023/NĐ-CP
@@ -187,14 +207,15 @@ function maskTransactionDescription(text, options = {}) {
   // 3. Che email
   safe = safe.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, '[EMAIL]');
 
-  // 4. Che số điện thoại (kể cả có dấu cách, dấu gạch ngang, dấu chấm)
-  safe = safe.replace(/(?:\+84|0)(?:[\s.-]?[1-9])(?:[\s.-]?\d){8,9}\b/g, '[SĐT]');
+  // 4. Che số điện thoại (kể cả có dấu cách, dấu gạch ngang, dấu chấm). Không khớp từ giữa một dãy số dài: khớp giữa
+  // chừng làm số tài khoản / CCCD chỉ bị che phần đuôi, lộ các chữ số đầu.
+  safe = safe.replace(/(?<!\d)(?:\+84|0)(?:[\s.-]?[1-9])(?:[\s.-]?\d){8,9}\b/g, '[SĐT]');
 
-  // 5. Che số CCCD (12 chữ số) và CMND (9 chữ số)
-  safe = safe.replace(/\b\d{12}\b/g, '[CCCD]');
+  // 5. Che số CCCD (12 chữ số) và CMND (9 chữ số), trừ dãy là số tiền
+  safe = safe.replace(/\b\d{12}\b/g, (so, viTri, ca) => (laSoTien(so, viTri, ca) ? so : '[CCCD]'));
 
-  // 6. Che số tài khoản ngân hàng (dãy số 9-19 chữ số liên tục)
-  safe = safe.replace(/\b\d{9,19}\b/g, '[STK]');
+  // 6. Che số tài khoản ngân hàng (dãy số 9-19 chữ số liên tục), trừ dãy là số tiền
+  safe = safe.replace(/\b\d{9,19}\b/g, (so, viTri, ca) => (laSoTien(so, viTri, ca) ? so : '[STK]'));
 
   // 7. Che họ tên người dùng nếu được cung cấp
   if (options && options.userName && typeof options.userName === 'string' && options.userName.trim().length >= 2) {

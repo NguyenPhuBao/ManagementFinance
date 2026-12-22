@@ -69,73 +69,7 @@ const notificationService = {
           // TODO: Fix EventBus double-fire khi Redis sẵn sàng (issue riêng — event-bus.js:47+54)
         });
 
-        // 2. Lắng nghe sự kiện bóc tách và phân loại OCR hoàn tất
-        await eventBus.subscribe('ocr.completed', async (data) => {
-          logger.info('[Notification Module] Received ocr.completed event', {
-            idaccount: data.idaccount,
-            document_type: data.document_type,
-            detected_type: data.detected_type,
-          });
-
-          const title = data.detected_type === 'Transfer'
-            ? 'Biên lai chuyển tiền đã được bóc tách'
-            : 'Hóa đơn đã được bóc tách thành công';
-
-          const message = data.detected_type === 'Transfer'
-            ? `Biên lai chuyển tiền ${Number(data.amount || 0).toLocaleString('vi-VN')}đ đã sẵn sàng để xác nhận.`
-            : `Hóa đơn ${data.merchant_name || ''} (${Number(data.total_amount || 0).toLocaleString('vi-VN')}đ) đã được bóc tách và phân loại.`;
-
-          const store = this.getStore();
-          if (store && typeof store.addNotification === 'function') {
-            await store.addNotification(data.idaccount, {
-              title,
-              message,
-              type: 'OcrCompleted',
-              metadata: data,
-            });
-          }
-
-          this.getSocket().emitOcrCompleted(data.idaccount, {
-            title,
-            message,
-            type: 'OcrCompleted',
-            data,
-            createdAt: new Date().toISOString(),
-          });
-        });
-
-        // 3. Lắng nghe sự kiện giao dịch OCR bị trùng lặp
-        await eventBus.subscribe('ocr.duplicate', async (data) => {
-          logger.info('[Notification Module] Received ocr.duplicate event', {
-            idaccount: data.idaccount,
-            provider: data.provider,
-            bank_tran_id: data.bank_tran_id,
-            reason: data.reason,
-          });
-
-          const title = 'Giao dịch đã tồn tại';
-          const message = 'Hình ảnh này trùng khớp với giao dịch đã được ghi nhận trên hệ thống trước đó.';
-
-          const store = this.getStore();
-          if (store && typeof store.addNotification === 'function') {
-            await store.addNotification(data.idaccount, {
-              title,
-              message,
-              type: 'OcrDuplicate',
-              metadata: data,
-            });
-          }
-
-          this.getSocket().emitOcrDuplicate(data.idaccount, {
-            title,
-            message,
-            type: 'OcrDuplicate',
-            data,
-            createdAt: new Date().toISOString(),
-          });
-        });
-
-        // 4. Lắng nghe sự kiện hoàn tất đồng bộ dữ liệu (Sync Engine)
+        // 2. Lắng nghe sự kiện hoàn tất đồng bộ dữ liệu (Sync Engine)
         await eventBus.subscribe('sync.completed', async (data) => {
           logger.info('[Notification Module] Received sync.completed event', {
             idaccount: data.idaccount,
@@ -148,7 +82,7 @@ const notificationService = {
           });
         });
 
-        // 5. Lắng nghe cảnh báo quá tải hệ thống (Load Shedding)
+        // 3. Lắng nghe cảnh báo quá tải hệ thống (Load Shedding)
         await eventBus.subscribe('system.overload', async (data) => {
           logger.warn('[Notification Module] Received system.overload event', data);
           await this.sendAdminAlert({
@@ -160,7 +94,7 @@ const notificationService = {
           });
         });
 
-        // 6. Lắng nghe cảnh báo bảo mật hệ thống
+        // 4. Lắng nghe cảnh báo bảo mật hệ thống
         await eventBus.subscribe('security.alert', async (data) => {
           logger.warn('[Notification Module] Received security.alert event', data);
           await this.sendAdminAlert({
@@ -172,7 +106,7 @@ const notificationService = {
           });
         });
 
-        // 7. Lắng nghe thông báo đếm ngược ngừng hoạt động tài khoản
+        // 5. Lắng nghe thông báo đếm ngược ngừng hoạt động tài khoản
         await eventBus.subscribe('account.countdown', async (data) => {
           logger.info('[Notification Module] Received account.countdown event', data);
           const store = this.getStore();
