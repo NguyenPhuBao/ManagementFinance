@@ -301,7 +301,7 @@ describe('Máy chủ không gắn nguồn vào câu nói kho chưa có nội dun
   const answer = async (t) => turn(baseService([[doneEv({ finishReason: 'tool_calls', toolCalls: [call] })], [{ type: 'text', text: t }, doneEv()]]));
 
   it('1. Mô hình nói kho chưa có: giữ nguyên, không gắn', async () => {
-    for (const t of ['Kho kiến thức hiện chưa có nội dung về thuế chuyển nhượng bất động sản.', 'Rất tiếc, kho chưa có thông tin này.']) {
+    for (const t of ['Kho kiến thức hiện chưa có nội dung về thuế chuyển nhượng bất động sản.', 'Rất tiếc, kho chưa có thông tin này.', 'Kho kiến thức hiện chưa có hướng dẫn thao tác chi tiết để tạo ngân sách.']) {
       const { text, done } = await answer(t);
       assert.strictEqual(text, t);
       assert.strictEqual(done.citationAppended, false);

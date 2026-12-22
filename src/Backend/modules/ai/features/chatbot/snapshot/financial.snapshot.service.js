@@ -12,6 +12,13 @@ const logger = require('../../../../../core/logger');
 const SNAPSHOT_CACHE_TTL_SECONDS = 120; // TTL 120s (2 phút)
 const DEFAULT_WINDOW_DAYS = 90;
 
+const KIEU_DAU = { oá: 'óa', oà: 'òa', oả: 'ỏa', oã: 'õa', oạ: 'ọa' };
+
+/** Tên danh mục để so từ khoá: chữ thường, NFC, một kiểu đặt dấu ("hoá" = "hóa"). Giữ dấu để "váy" không khớp "vay". */
+function chuanHoaTen(ten) {
+  return String(ten || '').normalize('NFC').toLowerCase().replace(/o[áàảãạ]/g, (m) => KIEU_DAU[m]);
+}
+
 class FinancialSnapshotService {
   constructor() {
     this.piiMasker = new PIIMasker();
@@ -60,7 +67,7 @@ class FinancialSnapshotService {
       if (!isIncome) continue;
 
       // 3. Loại trừ các khoản mang tính chất vay/nợ
-      const catName = (tx.category?.name_category || tx.category?.namecategory || '').toLowerCase();
+      const catName = chuanHoaTen(tx.category?.name_category || tx.category?.namecategory);
       const isDebtRelated = excludedKeywords.some(kw => catName.includes(kw));
       if (isDebtRelated) continue;
 
@@ -74,7 +81,8 @@ class FinancialSnapshotService {
    * Phân bổ chi tiêu theo cơ cấu 50/30/20 (Needs / Wants / Savings)
    * @param {Array<object>} expenses 
    * @param {number} totalIncome 
-   * @returns {{ needs_percent: number, wants_percent: number, savings_percent: number }}
+   * @returns {{ needs_percent: number, wants_percent: number, savings_percent: number, uncategorized_percent?: number }}
+   *   uncategorized_percent chỉ có khi có khoản chi chưa gắn danh mục (chưa biết thuộc nhóm nào nên không tính vào wants)
    */
   calculate50_30_20(expenses, totalIncome = 0) {
     if (!Array.isArray(expenses) || expenses.length === 0) {
@@ -93,6 +101,7 @@ class FinancialSnapshotService {
     let needsAmount = 0;
     let savingsAmount = 0;
     let wantsAmount = 0;
+    let uncategorizedAmount = 0;
 
     for (const item of expenses) {
       // Bỏ qua khoản Vay/no mang số dương (tiền vào thu nợ/nhận vay) — không đưa tiền vào vào phân bổ chi
@@ -100,9 +109,11 @@ class FinancialSnapshotService {
         continue;
       }
       const amount = Math.abs(Number(item.amount || 0));
-      const catName = (item.category?.name_category || item.category?.namecategory || '').toLowerCase();
+      const catName = chuanHoaTen(item.category?.name_category || item.category?.namecategory);
 
-      if (savingsKeywords.some(kw => catName.includes(kw))) {
+      if (!catName) {
+        uncategorizedAmount += amount;
+      } else if (savingsKeywords.some(kw => catName.includes(kw))) {
         savingsAmount += amount;
       } else if (needsKeywords.some(kw => catName.includes(kw))) {
         needsAmount += amount;
@@ -111,7 +122,7 @@ class FinancialSnapshotService {
       }
     }
 
-    const baseAmount = totalIncome > 0 ? totalIncome : (needsAmount + wantsAmount + savingsAmount);
+    const baseAmount = totalIncome > 0 ? totalIncome : (needsAmount + wantsAmount + savingsAmount + uncategorizedAmount);
     if (baseAmount <= 0) {
       return { needs_percent: 0, wants_percent: 0, savings_percent: 0 };
     }
@@ -120,6 +131,7 @@ class FinancialSnapshotService {
       needs_percent: Math.round((needsAmount / baseAmount) * 100),
       wants_percent: Math.round((wantsAmount / baseAmount) * 100),
       savings_percent: Math.round((savingsAmount / baseAmount) * 100),
+      ...(uncategorizedAmount > 0 ? { uncategorized_percent: Math.round((uncategorizedAmount / baseAmount) * 100) } : {}),
     };
   }
 
@@ -171,7 +183,7 @@ class FinancialSnapshotService {
     const debtKeywords = ['trả nợ', 'nợ', 'vay', 'lãi', 'tiền lãi', 'trả góp'];
     const totalDebt = expenses.reduce((sum, item) => {
       const amount = Number(item.amount || 0);
-      const catName = (item.category?.name_category || item.category?.namecategory || '').toLowerCase();
+      const catName = chuanHoaTen(item.category?.name_category || item.category?.namecategory);
 
       // "Cho vay" là cho người khác vay hoặc thu nợ về, không phải nghĩa vụ nợ của người dùng
       if (catName.includes('cho vay')) {
@@ -438,6 +450,7 @@ class FinancialSnapshotService {
         needs_percent: allocation.needs_percent,
         wants_percent: allocation.wants_percent,
         savings_percent: allocation.savings_percent,
+        uncategorized_percent: allocation.uncategorized_percent,
         topExpenseCategories,
         overBudgetAlerts,
         emergencyFundMonths: emergencyMonths,

@@ -1,0 +1,18 @@
+{
+  "id": "app_vi",
+  "title": "Quản lý ví: thêm, sửa, lưu trữ, xoá ví",
+  "category": "Hướng dẫn sử dụng ứng dụng",
+  "source": "Hướng dẫn sử dụng FlowMoney",
+  "checkedAt": "2026-12-22",
+  "content": "Thêm ví mới:\n1. Ở Trang chủ, mở menu và chọn \"Quản lý ví\".\n2. Bấm \"Thêm ví mới\".\n3. Nhập số dư ban đầu và tên ví.\n4. Chọn loại ví, biểu tượng, màu.\n5. Bật \"Đặt làm Ví mặc định\" nếu muốn ví này được chọn sẵn khi ghi giao dịch.\n6. Bấm \"Hoàn tất & Lưu ví\".\n\nSửa ví hoặc điều chỉnh số dư ví:\n1. Ở Trang chủ, mở menu và chọn \"Quản lý ví\".\n2. Bấm nút ba chấm trên ví, chọn \"Chỉnh sửa\".\n3. Đổi tên, loại ví hoặc số dư.\n4. Bấm \"Lưu & Cập Nhật Ví\".\nSửa số dư sẽ tạo một khoản điều chỉnh trong sổ giao dịch để lịch sử khớp với số thực tế.\n\nLưu trữ ví không dùng nữa:\n1. Ở Trang chủ, mở menu và chọn \"Quản lý ví\".\n2. Bấm nút ba chấm trên ví, chọn \"Lưu trữ\" rồi xác nhận.\nVí lưu trữ không hiện khi ghi giao dịch và không cộng vào tổng tài sản; số dư và lịch sử được giữ nguyên. Muốn dùng lại thì bấm ba chấm và chọn \"Bỏ lưu trữ\".\n\nXoá ví:\n1. Ở Trang chủ, mở menu và chọn \"Quản lý ví\".\n2. Bấm nút ba chấm trên ví, chọn \"Xóa ví\".\n3. Xác nhận xoá.\nNếu chỉ muốn cất ví đi mà giữ số dư và lịch sử, nên chọn \"Lưu trữ\" thay vì xoá.",
+  "keywords": [
+    "ví",
+    "thêm ví",
+    "tạo ví",
+    "số dư ví",
+    "xoá ví",
+    "lưu trữ ví",
+    "quản lý ví",
+    "điều chỉnh số dư"
+  ]
+}

@@ -250,6 +250,51 @@ describe('ChatbotService (DeepSeek)', () => {
     assert.deepStrictEqual(chunks, ['a']);
   });
 
+  it('12b. Đã viết câu trả lời dài rồi mới gọi công cụ: vòng sau được dặn không lặp lại, phần viết thêm xuống dòng', async () => {
+    const dai = 'Cách lập ngân sách dễ theo nhất là quy tắc 50/30/20: chia thu nhập cho thiết yếu, mong muốn và tiết kiệm. ';
+    const svc = makeService({
+      rounds: [
+        [text(dai), toolDone([{ id: 'c1', name: 'get_bill_details', args: '{}' }])],
+        [text('Bổ sung.'), done()],
+      ],
+    });
+    const { chunks } = await run(svc);
+    const cuoi = svc._requests[1].messages.at(-1);
+    assert.strictEqual(cuoi.role, 'system');
+    assert.match(cuoi.content, /không viết lại/);
+    assert.match(cuoi.content, /câu dẫn thì trả lời tiếp đầy đủ/);
+    assert.strictEqual(chunks.join(''), `${dai}\n\nBổ sung.`);
+  });
+
+  it('12c. Chỉ viết câu dẫn ngắn trước khi gọi công cụ thì không thêm lời dặn', async () => {
+    const svc = makeService({
+      rounds: [
+        [text('Để mình tra. '), toolDone([{ id: 'c1', name: 'get_bill_details', args: '{}' }])],
+        [text('Có 2 hóa đơn.'), done()],
+      ],
+    });
+    const { chunks } = await run(svc);
+    assert.strictEqual(svc._requests[1].messages.at(-1).role, 'tool');
+    assert.strictEqual(chunks.join(''), 'Để mình tra. Có 2 hóa đơn.');
+  });
+
+  it('12e. Câu dẫn không có khoảng trắng cuối thì phần viết sau công cụ được tách đoạn, không dính liền', async () => {
+    const svc = makeService({
+      rounds: [
+        [text('Để mình xem.'), toolDone([{ id: 'c1', name: 'get_bill_details', args: '{}' }])],
+        [text('Có 2 hóa đơn.'), done()],
+      ],
+    });
+    assert.strictEqual((await run(svc)).chunks.join(''), 'Để mình xem.\n\nCó 2 hóa đơn.');
+  });
+
+  it('12d. Nhãn "Bước N" tới ứng dụng thành số thứ tự; tên bước của khung trong lịch sử bị bỏ nhãn', async () => {
+    const svc = makeService({ rounds: [[text('**Bư'), text('ớc 1 — Trừ bảo hiểm**\nBước'), done()]] });
+    const { chunks } = await run(svc, { history: [{ role: 'user', text: 'chào' }, { role: 'model', text: 'Bước 1 — Nhận định\nỔn' }] });
+    assert.strictEqual(chunks.join(''), '1. **Trừ bảo hiểm**\nBước');
+    assert.strictEqual(svc._requests[0].messages.find((m) => m.role === 'assistant').content, 'Nhận định\nỔn');
+  });
+
   it('13. Lịch sử và câu hỏi được che PII trước khi gửi đi', async () => {
     const svc = makeService({ rounds: [[text('ok'), done()]] });
     await run(svc, {

@@ -1,0 +1,17 @@
+{
+  "id": "app_muc_tieu",
+  "title": "Mục tiêu tiết kiệm: tạo, gửi thêm, rút, trích tự động",
+  "category": "Hướng dẫn sử dụng ứng dụng",
+  "source": "Hướng dẫn sử dụng FlowMoney",
+  "checkedAt": "2026-12-22",
+  "content": "Tạo mục tiêu tiết kiệm:\n1. Ở Trang chủ, mở menu và chọn \"Mục tiêu tiết kiệm\".\n2. Bấm \"Thêm mục tiêu mới\".\n3. Nhập tên mục tiêu, số tiền mục tiêu và hạn định.\n4. Chọn ví tích lũy, là ví sẽ giữ tiền của mục tiêu.\n5. Bấm \"Tạo Mục Tiêu\".\n\nGửi thêm tiền vào mục tiêu:\n1. Mở \"Mục tiêu tiết kiệm\" từ menu ở Trang chủ rồi bấm vào mục tiêu.\n2. Bấm \"Gửi thêm tiết kiệm\".\n3. Nhập số tiền và chọn ví nguồn.\n4. Bấm \"Xác nhận gửi tiết kiệm\".\nVí nguồn phải khác ví tích lũy của mục tiêu.\n\nRút tiền khỏi mục tiêu:\n1. Mở \"Mục tiêu tiết kiệm\" từ menu ở Trang chủ rồi bấm vào mục tiêu.\n2. Bấm \"Rút khỏi mục tiêu\".\n3. Nhập số tiền và chọn ví nhận.\n4. Bấm \"Xác nhận rút tiền\".\n\nBật trích tiền tự động cho mục tiêu:\n1. Khi tạo mục tiêu, hoặc mở mục tiêu rồi bấm \"Chỉnh sửa mục tiêu\".\n2. Bật \"Tự động trích tiền định kỳ\".\n3. Nhập số tiền trích mỗi kỳ, chọn hàng ngày, hàng tuần hoặc hàng tháng.\n4. Chọn mốc trích và ví nguồn trích tiền.\n5. Lưu lại.\nNếu tính năng hiện khoá thì cần gói Premium.\n\nSửa, xoá, sắp xếp mục tiêu:\n- Sửa: mở mục tiêu, bấm \"Chỉnh sửa mục tiêu\", đổi thông tin rồi bấm \"Lưu thay đổi\".\n- Xoá: mở mục tiêu, bấm biểu tượng thùng rác ở góc trên rồi xác nhận.\n- Đổi thứ tự ưu tiên: ở danh sách, nhấn giữ một mục tiêu và kéo tới vị trí mới.",
+  "keywords": [
+    "mục tiêu",
+    "mục tiêu tiết kiệm",
+    "tạo mục tiêu",
+    "gửi thêm tiền",
+    "nạp tiền",
+    "rút tiền",
+    "trích tự động"
+  ]
+}

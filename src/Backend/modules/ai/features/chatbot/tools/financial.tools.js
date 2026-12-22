@@ -4,14 +4,20 @@
  */
 
 const KNOWLEDGE_TOOL_NAME = 'tra_cuu_kien_thuc';
+const APP_GUIDE_KIND = 'huong_dan_app';
 
 const financialToolsDeclarations = [
   {
     name: KNOWLEDGE_TOOL_NAME,
-    description: 'Tra cứu kho kiến thức tài chính đã kiểm chứng (thuế thu nhập cá nhân, bảo hiểm bắt buộc, bảo hiểm tiền gửi, quỹ khẩn cấp, phương pháp trả nợ, quy tắc phân bổ thu nhập). BẮT BUỘC gọi trước khi trả lời câu hỏi về luật, mức chuẩn, quy tắc hay phương pháp tài chính. Không dùng cho số liệu của riêng người dùng.',
+    description: 'Tra cứu kho kiến thức tài chính đã kiểm chứng (thuế thu nhập cá nhân, bảo hiểm bắt buộc, bảo hiểm tiền gửi, quỹ khẩn cấp, phương pháp trả nợ, quy tắc phân bổ thu nhập) và hướng dẫn thao tác trong ứng dụng FlowMoney. BẮT BUỘC gọi trước khi trả lời câu hỏi về luật, mức chuẩn, quy tắc, phương pháp tài chính hay cách dùng ứng dụng. Không dùng cho số liệu của riêng người dùng.',
     parameters: {
       type: 'OBJECT',
       properties: {
+        loai: {
+          type: 'STRING',
+          enum: ['kien_thuc', APP_GUIDE_KIND],
+          description: 'huong_dan_app: hỏi cách thao tác trong ứng dụng (bấm vào đâu, màn hình nào, thêm, sửa, xoá, bật, tắt gì đó). kien_thuc: mọi câu hỏi kiến thức tài chính khác. Mặc định là kien_thuc.',
+        },
         query: {
           type: 'STRING',
           description: 'Từ khóa tiếng Việt nêu đúng nội dung cần tra (ví dụ: "mức giảm trừ gia cảnh thuế thu nhập cá nhân"). Không đưa số liệu hay thông tin cá nhân của người dùng vào đây.',
@@ -103,4 +109,5 @@ const financialToolsDeclarations = [
 module.exports = {
   financialToolsDeclarations,
   KNOWLEDGE_TOOL_NAME,
+  APP_GUIDE_KIND,
 };

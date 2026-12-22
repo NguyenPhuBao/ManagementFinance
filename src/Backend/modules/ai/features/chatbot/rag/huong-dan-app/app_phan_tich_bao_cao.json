@@ -1,0 +1,18 @@
+{
+  "id": "app_phan_tich_bao_cao",
+  "title": "Phân tích chi tiêu và xuất báo cáo",
+  "category": "Hướng dẫn sử dụng ứng dụng",
+  "source": "Hướng dẫn sử dụng FlowMoney",
+  "checkedAt": "2026-12-22",
+  "content": "Xem phân tích, thống kê chi tiêu:\n1. Mở tab \"Phân tích\".\n2. Bấm ô chọn kỳ ở phía trên để chọn \"Tuần\", \"Tháng\", \"Quý\", \"Năm\" hoặc \"Tuỳ chọn\".\n3. Kéo xuống để xem tổng thu chi, \"Cơ cấu theo danh mục\", \"Dòng tiền trong kỳ\", \"Phân bổ theo ví\", \"Lịch chi tiêu\" và \"Dự báo 30 ngày tới\".\n\nXuất báo cáo thu chi ra tệp PDF hoặc CSV để mở bằng Excel (ứng dụng chưa có tệp .xlsx riêng):\n1. Ở Trang chủ, mở menu và chọn \"Xuất báo cáo\"; hoặc bấm biểu tượng tải xuống ở tab \"Phân tích\".\n2. Chọn thời gian, ví và danh mục.\n3. Chọn \"Tệp PDF (.pdf)\" hoặc \"Tệp CSV (.csv)\".\n4. Bấm \"Xem trước báo cáo\".\n5. Bấm \"Tải xuống\".\nNếu tính năng hiện khoá thì cần gói Premium.",
+  "keywords": [
+    "phân tích",
+    "thống kê",
+    "biểu đồ",
+    "báo cáo",
+    "xuất báo cáo",
+    "PDF",
+    "CSV",
+    "Excel"
+  ]
+}
