@@ -194,6 +194,27 @@ describe('FinancialSnapshotService — Logic Nghiệp Vụ Sức Khỏe Tài Ch�
     assert.strictEqual(alloc.savings_percent, 0, 'Nhận tiền vay không được làm tăng savings_percent');
     assert.strictEqual(alloc.needs_percent, 50); // 5tr / 10tr = 50%
   });
+
+  it('11. 50/30/20: tên danh mục viết khác kiểu dấu hoặc khác dạng Unicode vẫn vào đúng nhóm', () => {
+    for (const ten of ['Hóa đơn', 'Hoá đơn', 'Hóa đơn'.normalize('NFD'), 'Ăn uống'.normalize('NFD')]) {
+      const alloc = service.calculate50_30_20([{ amount: -100, category: { name_category: ten, classify: 'Chi' } }], 0);
+      assert.strictEqual(alloc.needs_percent, 100, ten);
+    }
+    // Không bỏ hẳn dấu: "Váy áo" không được khớp từ khoá "vay".
+    const vay = service.calculate50_30_20([{ amount: -100, category: { name_category: 'Váy áo', classify: 'Chi' } }], 0);
+    assert.strictEqual(vay.wants_percent, 100);
+  });
+
+  it('12. 50/30/20: khoản chi chưa có danh mục được báo riêng, không tính là chi mong muốn', () => {
+    const alloc = service.calculate50_30_20([
+      { amount: -60, category: null },
+      { amount: -40, category: { name_category: 'Ăn uống', classify: 'Chi' } },
+    ], 0);
+    assert.deepStrictEqual(alloc, { needs_percent: 40, wants_percent: 0, savings_percent: 0, uncategorized_percent: 60 });
+    const banChup = new PIIMasker().anonymizeSnapshot({ ...alloc });
+    assert.strictEqual(banChup.budgetAllocation.uncategorized, '60%');
+    assert.ok(!('uncategorized' in new PIIMasker().anonymizeSnapshot({ needs_percent: 50 }).budgetAllocation));
+  });
 });
 
 describe('PIIMasker — Che Giấu Thông Tin Cá Nhân & Làm Mờ Dữ Liệu', () => {

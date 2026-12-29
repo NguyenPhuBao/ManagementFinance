@@ -1,0 +1,19 @@
+{
+  "id": "app_vay_no",
+  "title": "Ghi khoản vay, cho vay, trả nợ, thu nợ",
+  "category": "Hướng dẫn sử dụng ứng dụng",
+  "source": "Hướng dẫn sử dụng FlowMoney",
+  "checkedAt": "2026-12-22",
+  "content": "Ghi một khoản cho vay, đi vay, trả nợ hoặc thu nợ:\n1. Bấm nút dấu cộng ở giữa thanh dưới.\n2. Nhập số tiền.\n3. Bấm chọn danh mục và chọn danh mục thuộc nhóm vay/nợ, ví dụ \"Cho vay\" hoặc \"Đi vay\".\n4. Ở dòng \"Chiều tiền\", chọn \"Tiền ra\" khi cho vay hoặc trả nợ, \"Tiền vào\" khi đi vay hoặc thu nợ.\n5. Chọn ví, ghi tên người liên quan vào ghi chú để dễ tìm lại.\n6. Bấm dấu tích để lưu.\n\nXem tổng hợp vay nợ: mở tab \"Phân tích\" và kéo tới các khối \"Cho vay & Thu nợ\" và \"Đi vay & Trả nợ\". Muốn tìm từng khoản vay nợ thì mở tab \"Giao dịch\" và lọc theo danh mục.",
+  "keywords": [
+    "vay",
+    "nợ",
+    "cho vay",
+    "đi vay",
+    "trả nợ",
+    "thu nợ",
+    "ghi nợ",
+    "khoản vay",
+    "khoản nợ"
+  ]
+}

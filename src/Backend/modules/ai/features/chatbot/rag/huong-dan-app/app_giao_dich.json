@@ -1,0 +1,18 @@
+{
+  "id": "app_giao_dich",
+  "title": "Thêm, sửa, xoá và tìm giao dịch",
+  "category": "Hướng dẫn sử dụng ứng dụng",
+  "source": "Hướng dẫn sử dụng FlowMoney",
+  "checkedAt": "2026-12-22",
+  "content": "Thêm giao dịch thu hoặc chi:\n1. Bấm nút dấu cộng ở giữa thanh dưới, hoặc bấm \"Thêm chi\", \"Thêm thu\" ở Trang chủ.\n2. Ở màn \"Thêm giao dịch\", chọn \"Chi tiêu\" hoặc \"Thu nhập\".\n3. Nhập số tiền.\n4. Chọn danh mục và \"Ví thanh toán\".\n5. Chọn ngày, thêm ghi chú nếu cần.\n6. Bấm dấu tích để lưu.\n\nChuyển tiền giữa hai ví của bạn:\n1. Ở Trang chủ, bấm \"Chuyển\"; hoặc bấm nút dấu cộng rồi chọn \"Chuyển khoản\".\n2. Nhập số tiền.\n3. Chọn \"Ví nguồn (Từ ví)\" và \"Ví đích (Đến ví)\".\n4. Bấm dấu tích để lưu.\nĐây là ghi sổ giữa các ví trong ứng dụng, không chuyển tiền thật ở ngân hàng.\n\nSửa giao dịch đã ghi:\n1. Mở tab \"Giao dịch\".\n2. Bấm vào giao dịch cần sửa để xem chi tiết.\n3. Bấm \"Sửa giao dịch\".\n4. Đổi thông tin rồi bấm dấu tích để lưu.\n\nXoá giao dịch:\n1. Mở tab \"Giao dịch\".\n2. Vuốt giao dịch sang trái, hoặc bấm vào giao dịch rồi chọn \"Xoá giao dịch\".\n3. Xác nhận xoá.\nKhoản chi do thanh toán hoá đơn không xoá tay được: mở hoá đơn đó và bấm \"Hoàn tác thanh toán\".\n\nTìm và lọc giao dịch:\n1. Mở tab \"Giao dịch\".\n2. Dùng mũi tên hai bên để đổi kỳ xem.\n3. Gõ vào ô \"Tìm theo ghi chú…\", hoặc bấm các ô lọc theo loại, \"Ví\", \"Danh mục\", số tiền.\n4. Bấm \"Xoá lọc\" để bỏ lọc.\n\nChia một khoản chi cho nhiều danh mục:\n1. Ở màn \"Thêm giao dịch\", nhập tổng số tiền và chọn danh mục chính.\n2. Bấm \"Tách theo danh mục\".\n3. Bấm \"Thêm phần\", chọn danh mục và số tiền của phần đó.\n4. Bấm dấu tích để lưu; mỗi phần thành một giao dịch.",
+  "keywords": [
+    "giao dịch",
+    "thêm giao dịch",
+    "ghi chi tiêu",
+    "ghi thu nhập",
+    "thêm khoản chi",
+    "thêm khoản thu",
+    "nhập chi tiêu",
+    "sổ giao dịch"
+  ]
+}

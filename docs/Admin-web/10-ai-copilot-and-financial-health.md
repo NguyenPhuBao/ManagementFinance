@@ -1,3 +1,5 @@
+> ⛔ **Trang trợ lý AI trên Admin-web đã gỡ.** Quản trị viên không dùng AI; trợ lý chỉ phục vụ người dùng ứng dụng. Nội dung dưới đây là đặc tả lịch sử.
+
 # 🤖 Chức Năng 10: Trợ Lý Tài Chính Thông Minh & Điểm Sức Khỏe FHS (AI Copilot & Financial Health Intelligence)
 
 > **Mã chức năng:** `ADMIN-FEAT-10`  
@@ -32,7 +34,7 @@ sequenceDiagram
     participant Gateway as Express AI Router (/api/ai/chatbot/*)
     participant Snapshot as Financial Snapshot Service
     participant RAG as Hybrid Knowledge Search (Vector + BM25)
-    participant LLM as Google Gemini 3.8 Flash (GEMINI_MODEL)
+    participant LLM as DeepSeek V4.1 Flash (deepseek-flash)
 
     Admin->>UI: Mở trang AI Copilot
     UI->>API: Gọi GET /api/ai/chatbot/snapshot

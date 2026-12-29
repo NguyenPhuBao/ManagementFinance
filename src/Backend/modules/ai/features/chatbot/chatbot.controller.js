@@ -8,10 +8,10 @@ const logger = require('../../../../core/logger');
 const { checkScope } = require('./scope/scope-guard');
 const { confirmScope } = require('./scope/scope-confirm');
 const { streamDeepseek } = require('./llm/deepseek.provider');
-const { resolveProvider, getDeepseekConfig } = require('./llm/provider.config');
+const { getDeepseekConfig } = require('./llm/provider.config');
 const { StreamGuard } = require('./limits/stream-guard');
 const { getChatbotLimits } = require('./limits/chatbot.limits');
-const { getUsageBudget, isAdmin } = require('./limits/quota.middleware');
+const { getUsageBudget } = require('./limits/quota.middleware');
 
 const STREAM_BUSY_BODY = {
   success: false,
@@ -26,7 +26,7 @@ class ChatbotController {
     this.streamGuard = new StreamGuard({ perUser: limits.maxStreamsPerUser, global: limits.maxStreamsGlobal });
     this.getBudget = getUsageBudget; // tiêm được khi test
     // Hỏi AI xác nhận phạm vi trước khi loại câu bộ lọc từ khoá chặn (tiêm được khi test)
-    this.scopeConfirmer = (p) => confirmScope({ ...p, llm: streamDeepseek, cfg: resolveProvider() === 'deepseek' ? getDeepseekConfig() : null });
+    this.scopeConfirmer = (p) => confirmScope({ ...p, llm: streamDeepseek, cfg: getDeepseekConfig() });
   }
 
   /**
@@ -45,9 +45,8 @@ class ChatbotController {
     return { allowed: false, scope };
   }
 
-  /** Ghi chi phí thật của từng vòng gọi LLM vào ngân sách tháng của người dùng (quản trị viên không bị tính). */
+  /** Ghi chi phí thật của từng vòng gọi LLM vào ngân sách tháng của người dùng. */
   _usageRecorder(req) {
-    if (isAdmin(req.user)) return undefined;
     const idaccount = req.user?.idaccount;
     return (usage) => this.getBudget().add(idaccount, usage.costMicroUsd);
   }

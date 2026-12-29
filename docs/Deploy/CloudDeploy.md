@@ -126,7 +126,6 @@ Lập trình viên commit & push code lên nhánh chính (GitHub)
 > [!TIP]
 > **Lưu ý Cài đặt Phụ thuộc Mới (AI Chatbot & Resilience):**  
 > Khi clone hoặc kéo mã nguồn mới nhất từ Git, lập trình viên môi trường cục bộ cũng như Render cần đảm bảo chạy `npm install` tại thư mục `src/Backend` để cài đặt đầy đủ các gói phụ thuộc mới:
-> - `@google/generative-ai`: SDK Google Gemini 3.5 Flash (cấu hình linh hoạt qua biến môi trường GEMINI_MODEL)
 > - `ioredis`: Kết nối Redis phục vụ Rate Limiter Token-Bucket & Snapshot Cache
 > - `express-rate-limit`: Bảo vệ các route API cơ bản
 
@@ -208,11 +207,8 @@ Lập trình viên commit & push code lên nhánh chính (GitHub)
    RATE_LIMIT_MAX=1000
 
    # ========================================================
-   # 8. TRÍ TUỆ NHÂN TẠO GOOGLE GEMINI (AI OCR & CLASSIFICATION)
+   # 8. TRỢ LÝ AI (DeepSeek). Thiếu khoá thì ứng dụng trả lời bằng AI trên máy.
    # ========================================================
-   GEMINI_API_KEY=[API_KEY_GOOGLE_AI_STUDIO]
-   GEMINI_MODEL=gemini-3.5-flash
-   # Chatbot AI dùng nhà cung cấp riêng: có DEEPSEEK_API_KEY thì dùng DeepSeek, không có thì giữ Gemini (OCR, phân loại vẫn dùng GEMINI_*)
    DEEPSEEK_API_KEY=[API_KEY_DEEPSEEK]
 
    # ========================================================
@@ -393,16 +389,16 @@ Lập trình viên commit & push code lên nhánh chính (GitHub)
 
 > [!NOTE]
 > **Chiến lược thực thi:** Toàn bộ hệ thống Backend Cloud (Render) và Admin-web (Vercel) hiện đã được kích hoạt chạy ở chế độ **Production** (`NODE_ENV=production`) theo chỉ đạo chiến lược của PO.  
-> Các phương án nâng cấp dưới đây (PM2 Cluster, Database Pool 50-80, Gemini Pay-As-You-Go) là kế hoạch mở rộng tải chuyên sâu (Vertical & Horizontal Scaling) khi số lượng người dùng đồng thời vượt ngưỡng 1.000 CCU.
+> Các phương án nâng cấp dưới đây (PM2 Cluster, Database Pool 50-80) là kế hoạch mở rộng tải chuyên sâu (Vertical & Horizontal Scaling) khi số lượng người dùng đồng thời vượt ngưỡng 1.000 CCU.
 
 ```
                            【NÂNG CẤP HẠ TẦNG PRODUCTION】
                                          │
      ┌───────────────────┬───────────────┴───────────────┬───────────────────┐
      ▼                   ▼                               ▼                   ▼
-【1. PM2 CLUSTER】  【2. DB POOL & PGBOUNCER】    【3. MULTI-LAYER REDIS】 【4. GEMINI PAY-AS-YOU-GO】
- Tận dụng 100% CPU   Mở rộng pool 20 -> 50-80     Snapshot Cache (120s)   Mở khóa trần 15 RPM
- X3-X4 tải Node.js   Chống tràn hàng đợi DB       Semantic Cache (1h)     lên 2.000 RPM (30-50 chat)
+【1. PM2 CLUSTER】  【2. DB POOL & PGBOUNCER】    【3. MULTI-LAYER REDIS】 
+ Tận dụng 100% CPU   Mở rộng pool 20 -> 50-80     Snapshot Cache (120s)  
+ X3-X4 tải Node.js   Chống tràn hàng đợi DB       Semantic Cache (1h)    
 ```
 
 ### 6.1. Kích Hoạt PM2 Cluster Mode (Multi-core Process Scaling)
@@ -433,13 +429,11 @@ Lập trình viên commit & push code lên nhánh chính (GitHub)
   - Khi một người dùng chat liên tục 3-5 câu trong 1 phiên hội thoại, CSDL chỉ bị query đúng **1 lần duy nhất**, giảm $80\%$ áp lực lên PostgreSQL Pool.
 - **Semantic Cache (TTL 1h):**
   - Các câu hỏi tri thức chung (*"Quy tắc 50/30/20 là gì?", "Thuế TNCN tính sao?"*) được lưu cache trên Redis.
-  - Câu hỏi mới có độ tương đồng ngữ nghĩa $\ge 0.95$ sẽ được trả về trực tiếp trong $< 20\text{ms}$, **không tiêu tốn 1 RPM nào của Google Gemini** và giải phóng $100\%$ CPU server.
+  - Câu hỏi mới có độ tương đồng ngữ nghĩa $\ge 0.95$ sẽ được trả về trực tiếp trong $< 20\text{ms}$, **không tốn thêm lượt gọi mô hình** và giải phóng $100\%$ CPU server.
 
-### 6.4. Nâng Cấp Hạn Ngạch Google Gemini API Sang Gói Pay-As-You-Go
-- **Hiện trạng Free Tier:** Dùng API Key miễn phí (Google AI Studio Free Tier) bị chặn cứng ở trần **$15\text{ RPM}$**, chỉ cho phép tối đa $2 - 3\text{ người chat cùng 1 lúc}$.
-- **Nâng cấp Mở rộng:** Gắn thẻ thanh toán doanh nghiệp vào dự án Google Cloud Console để mở khóa hạn ngạch cho model `gemini-3.5-flash`:
-  - **$2.000\text{ RPM}$ (Requests Per Minute)** và **$4.000.000\text{ TPM}$ (Tokens Per Minute)**.
-  - Đảm bảo phục vụ mượt mà từ **$30 - 50\text{ người dùng chat đồng thời}$** cùng một thời điểm.
+### 6.4. Chi Phí Và Hạn Mức Của Trợ Lý AI
+- Trợ lý dùng DeepSeek V4.1 Flash (`deepseek-flash`), trả phí theo lượng dùng.
+- Máy chủ giới hạn lượt theo người dùng, ngân sách tháng và trần chi phí mỗi lượt (biến `AI_*`).
 
 ### 6.5. Tinh Chỉnh Rate Limiting Đa Tầng Chống Tấn Công DDOS
 - **Hiện trạng Production:** File `src/Backend/middleware/rate-limiter.js` bảo vệ toàn diện với token-bucket và fallback an toàn.
@@ -458,7 +452,5 @@ Lập trình viên commit & push code lên nhánh chính (GitHub)
 | **PostgreSQL Pool Max** | 20 kết nối | 20 kết nối + PgBouncer | 50 kết nối + PgBouncer |
 | **Request Thông Thường Cùng Lúc** | 20 – 30 requests | 50 – 80 requests | 150 – 300 requests |
 | **Thông Lượng API (RPS)** | 300 – 600 req/giây | 600 – 1.000 req/giây | 1.200 – 2.500 req/giây |
-| **Request Chatbot AI Cùng Lúc** | 2 – 3 người chat | 2 – 3 người chat | 30 – 50 người chat |
-| **Hạn Ngạch Gemini API** | 15 RPM (Free) | 15 RPM (Free) | 2.000 RPM (Pay-as-you-go) |
 | **Bảo Mật Khóa Bí Mật** | Key mặc định trong code | `DATA_ENCRYPTION_KEY` & `BLIND_INDEX_SECRET` độc lập trên Cloud | **Chuẩn 100% Bảo Mật Production** |
 

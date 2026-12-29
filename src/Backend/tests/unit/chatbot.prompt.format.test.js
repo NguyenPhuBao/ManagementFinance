@@ -50,3 +50,57 @@ describe('Prompt — cách trình bày công thức', () => {
     assert.match(p, /mũ/);
   });
 });
+
+// Lỗi 2026-12-22: mô hình chép tên các bước của khung tư vấn ra màn hình ("Bước 1 — Nhận định & đồng cảm") ở mọi loại câu hỏi.
+describe('Prompt — khung tư vấn là định hướng, câu trả lời bám câu hỏi', () => {
+  const khung = p.slice(p.indexOf('KHUNG TƯ VẤN 3 BƯỚC'), p.indexOf('LUẬT TRẢ LỜI'));
+  const luat = p.slice(p.indexOf('LUẬT TRẢ LỜI'), p.indexOf('PHẠM VI & ĐỘ DÀI'));
+
+  it('1. Khung 3 bước vẫn còn đủ, ghi rõ là định hướng nội dung chứ không phải bố cục', () => {
+    for (const b of ['Bước 1: Nhận định & Đồng cảm', 'Bước 2: Phân tích nguyên nhân & Tác động', 'Bước 3: 2-3 Hành động cụ thể']) {
+      assert.ok(khung.includes(b), b);
+    }
+    assert.match(khung, /KHÔNG phải bố cục/);
+    assert.match(khung, /xin lời khuyên/);
+  });
+
+  it('2. Luật trả lời được ưu tiên hơn khung, trả lời thẳng trước, cấm viết tên bước, kể cả khi lịch sử có', () => {
+    assert.match(luat, /ưu tiên hơn khung/);
+    assert.match(luat, /Câu đầu tiên trả lời thẳng/);
+    assert.match(luat, /Không trả lời dạng các bước/);
+    assert.match(luat, /Không dùng một khuôn cố định/);
+    assert.match(luat, /lịch sử/);
+  });
+
+  it('3. Có luật riêng cho từng loại câu hỏi', () => {
+    for (const loai of ['Hỏi số liệu', 'Hỏi kiến thức', 'Hỏi cách làm', 'Hỏi thao tác trong ứng dụng', 'Xin lời khuyên']) {
+      assert.ok(luat.includes(loai), loai);
+    }
+  });
+
+  it('3a. Hướng dẫn thao tác được đánh số theo thứ tự, giữ đủ thao tác; chưa có tài liệu thì không đoán', () => {
+    const dong = luat.split('\n').find((d) => d.startsWith('- Hỏi thao tác trong ứng dụng'));
+    assert.match(dong, /LUÔN gọi công cụ tra_cuu_kien_thuc trước/);
+    assert.match(p.slice(p.indexOf('TRA CỨU KIẾN THỨC')), /cách thao tác trong ứng dụng/);
+    assert.match(dong, /đánh số 1, 2, 3/);
+    assert.match(dong, /đủ thao tác/);
+    assert.match(dong, /không đoán tên nút/);
+  });
+
+  it('3b2. Câu phải tính mở đầu bằng giả định, không có con số kết quả ở câu đầu', () => {
+    const dong = luat.split('\n').find((d) => d.startsWith('- Câu phải tính'));
+    assert.match(dong, /Câu đầu tiên bắt đầu bằng "Giả định"/);
+    assert.match(dong, /không viết "khoảng \.\.\. đồng"/);
+  });
+
+  it('3b. Câu phải tính thì tính trước, kết quả nêu sau; gọi công cụ xong mới viết', () => {
+    assert.match(luat, /không nêu kết quả trước khi tính/);
+    assert.match(luat, /gọi công cụ TRƯỚC khi viết/);
+  });
+
+  it('4. Bản chụp chỉ dùng khi câu hỏi cần, không ép cá nhân hoá mọi câu', () => {
+    const coBanChup = buildSystemPrompt({ financialHealthScore: 54 });
+    assert.match(coBanChup, /Chỉ dùng bản chụp này khi câu hỏi cần/);
+    assert.ok(!coBanChup.includes('Hãy sử dụng bức tranh tài chính trên để cá nhân hóa lời khuyên'));
+  });
+});

@@ -77,10 +77,6 @@ const config = {
     webhookApiKey: process.env.SEPAY_WEBHOOK_API_KEY,
   },
 
-  gemini: {
-    apiKey: process.env.GEMINI_API_KEY,
-  },
-
   payos: {
     clientId: process.env.PAYOS_CLIENT_ID,
     apiKey: process.env.PAYOS_API_KEY,

@@ -14,7 +14,9 @@ const docs = fs.readdirSync(DATA).filter((f) => f.endsWith('.json')).map((f) => 
 const doc = (id) => docs.find((d) => d.id === id);
 const engine = new LexicalKnowledgeSearch();
 const IDS = ['thue_giam_tru_2026', 'thue_bieu_2026', 'thue_cach_tinh_luong', 'bao_hiem_bat_buoc', 'bao_hiem_tien_gui', 'quy_khan_cap', 'tra_no_phuong_phap', 'quy_tac_50_30_20',
-  'luong_toi_thieu_vung_2026', 'tro_cap_that_nghiep', 'lai_suat_vay_tran', 'nhom_no_no_xau', 'lai_kep_tiet_kiem', 'phong_lua_dao_tai_chinh'];
+  'luong_toi_thieu_vung_2026', 'tro_cap_that_nghiep', 'lai_suat_vay_tran', 'nhom_no_no_xau', 'lai_kep_tiet_kiem', 'phong_lua_dao_tai_chinh',
+  // Kho v2 (NCKH SC-01, 2026-12-02): 20 tài liệu bổ sung, mỗi tài liệu có phiếu đối chiếu nguồn ở NCKH/thuc-nghiem/kho-tri-thuc/kho-v2-du-thao/.
+  'bao_hiem_nhan_tho', 'bhxh_mot_lan', 'dau_tu_chung_khoan_co_ban', 'khau_tru_thue_10_phan_tram', 'lam_phat_lai_suat_thuc', 'luong_huu', 'mua_ban_vang', 'muc_huong_bhyt', 'muc_tieu_tiet_kiem', 'quy_mo_chung_chi_quy', 'quyet_toan_thue_tncn', 'rut_tien_gui_truoc_han', 'the_tin_dung', 'theo_doi_chi_tieu_ngan_sach', 'thong_tin_tin_dung_cic', 'thu_nhap_mien_thue_tncn', 'tro_cap_thoi_viec_mat_viec', 'vay_tra_gop_cach_tinh_lai', 'vi_dien_tu', 'xac_thuc_sinh_trac_hoc'];
 
 /** Thuế TNCN từ tiền lương theo biểu 5 bậc, tính độc lập với nội dung kho. */
 function thueLuong(luong, nguoiPhuThuoc = 0) {
@@ -158,7 +160,8 @@ describe('Kho tri thức — truy hồi', () => {
     ['nên để quỹ dự phòng ở đâu', 'quy_khan_cap'],
     ['phương pháp hòn tuyết lăn là gì', 'tra_no_phuong_phap'],
     ['nên trả khoản nợ lãi suất cao trước hay nợ nhỏ trước', 'tra_no_phuong_phap'],
-    ['nợ thẻ tín dụng nên trả thế nào', 'tra_no_phuong_phap'],
+    // Kho v2 có tài liệu riêng về thẻ tín dụng (Thông tư 18/2024/TT-NHNN) nên câu này ra the_tin_dung.
+    ['nợ thẻ tín dụng nên trả thế nào', 'the_tin_dung'],
     ['quy tắc 50/30/20 là gì', 'quy_tac_50_30_20'],
     ['phương pháp 6 chiếc lọ chia tiền', 'quy_tac_50_30_20'],
     ['lương tối thiểu vùng 1 năm 2026 là bao nhiêu', 'luong_toi_thieu_vung_2026'],

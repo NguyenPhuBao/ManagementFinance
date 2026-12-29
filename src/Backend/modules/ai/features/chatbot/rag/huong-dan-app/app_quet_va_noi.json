@@ -1,0 +1,19 @@
+{
+  "id": "app_quet_va_noi",
+  "title": "Quét hoá đơn, biên lai và nhập giao dịch bằng câu nói",
+  "category": "Hướng dẫn sử dụng ứng dụng",
+  "source": "Hướng dẫn sử dụng FlowMoney",
+  "checkedAt": "2026-12-22",
+  "content": "Quét hoá đơn hoặc biên lai bằng camera:\n1. Ở Trang chủ, bấm \"Quét\".\n2. Chọn \"Chụp ảnh\" cho hoá đơn giấy, hoặc \"Chọn ảnh có sẵn\" cho ảnh biên lai chuyển khoản.\n3. Chờ ứng dụng đọc ảnh và điền sẵn thông tin.\n4. Kiểm tra lại số tiền, danh mục, ví.\n5. Bấm dấu tích để lưu.\nNên chụp sát tờ hoá đơn, không để vật có chữ khác lọt vào khung. Ảnh được đọc ngay trên máy.\n\nNhập giao dịch bằng giọng nói:\n1. Ở Trang chủ, bấm \"Nói\"; hoặc mở màn \"Thêm giao dịch\" rồi bấm biểu tượng micro ở ô \"Nhập nhanh\".\n2. Nói một câu, ví dụ: phở 45k tiền mặt. Ngừng nói 2 giây là ứng dụng tự dừng ghi.\n3. Kiểm tra thông tin đã điền.\n4. Bấm dấu tích để lưu.\nĐây là tính năng dành cho gói Premium. Lần đầu dùng cần cho phép ứng dụng dùng micro.\n\nNhập nhanh bằng câu gõ:\n1. Mở màn \"Thêm giao dịch\".\n2. Gõ câu vào ô \"Nhập nhanh\", ví dụ: phở 45k tiền mặt.\n3. Bấm \"Điền\".\n4. Kiểm tra lại rồi bấm dấu tích để lưu.\nĐây là tính năng dành cho gói Premium.",
+  "keywords": [
+    "quét hoá đơn",
+    "chụp ảnh",
+    "camera",
+    "biên lai",
+    "giọng nói",
+    "nói",
+    "nhập nhanh",
+    "OCR",
+    "micro"
+  ]
+}

@@ -37,7 +37,7 @@ Căn cứ: Luật Bảo vệ dữ liệu cá nhân 2025 (91/2025/QH15) Điều 2
 | Supabase (AWS) | CSDL PostgreSQL, lưu trữ tệp | Tokyo, Nhật Bản | **chuyển dữ liệu ra nước ngoài** |
 | Render | chạy Backend | (điền khu vực) | |
 | Redis (nhà cung cấp theo `REDIS_URL`) | hàng đợi, bộ đếm | (điền) | |
-| Dịch vụ AI đám mây (theo `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`) | trợ lý AI, OCR, phân loại | nước ngoài | **chuyển dữ liệu ra nước ngoài**; phạm vi che dữ liệu trước khi gửi: cần xác minh |
+| Dịch vụ AI đám mây DeepSeek (`DEEPSEEK_API_KEY`) | trợ lý AI | nước ngoài | **chuyển dữ liệu ra nước ngoài**; phạm vi che dữ liệu trước khi gửi: cần xác minh |
 | Dịch vụ email (Resend / SMTP) | gửi OTP, thông báo | (điền) | |
 | PayOS | cổng thanh toán | Việt Nam | |
 | SePay | đối soát ngân hàng (chức năng Bank đang tạm dừng) | Việt Nam | |

@@ -2,7 +2,7 @@
  * Bank Worker (BullMQ)
  * Lắng nghe và xử lý các jobs từ hàng đợi 'bank-webhook'
  * Hỗ trợ tiếp nhận SePay Bank Hub IPN, khử trùng lặp giao dịch (Idempotency),
- * cập nhật số dư lũy kế (accumulated), gọi AI Classify 3-Tier và phát Socket.io realtime
+ * cập nhật số dư lũy kế (accumulated) và phát Socket.io realtime. Giao dịch chờ duyệt chưa gán danh mục.
  */
 
 const { Worker } = require('bullmq');
@@ -29,7 +29,6 @@ async function processSepayTransaction({
   txData,
   prismaClient = defaultPrisma,
   socketService: customSocket = socketService,
-  classifyService: customClassifyService,
 }) {
   const {
     bank_tran_id,
@@ -144,41 +143,7 @@ async function processSepayTransaction({
     });
   }
 
-  // 4. Tự động gọi AI Classify gợi ý danh mục chi tiêu (3-Tier)
-  let predictedCategoryId = null;
-  let predictedCategoryName = null;
-  let aiConfidence = 0;
-
-  const classifyService =
-    customClassifyService || require('../modules/ai/features/classify/classify.service');
-
-  if (classifyService && typeof classifyService.classifySingle === 'function') {
-    try {
-      const predicted = await classifyService.classifySingle(idaccount, {
-        text: note || 'Giao dịch ngân hàng',
-        amount: Math.abs(amount),
-        merchant: bankAcc.bank_name || gateway || '',
-        source: 'BankSync',
-      });
-      if (predicted && predicted.category_id) {
-        predictedCategoryId = predicted.category_id;
-        predictedCategoryName = predicted.category_name;
-        aiConfidence = predicted.confidence || 0;
-        logger.info('processSepayTransaction: Auto-classified by AI', {
-          bank_tran_id,
-          categoryId: predicted.category_id,
-          categoryName: predicted.category_name,
-        });
-      }
-    } catch (classifyErr) {
-      logger.warn('processSepayTransaction: AI classification failed, category set to null', {
-        bank_tran_id,
-        error: classifyErr.message,
-      });
-    }
-  }
-
-  // 5. Làm sạch ghi chú PII/Card/Password & Tạo bản ghi giao dịch với status = 'Pending'
+  // 4. Làm sạch ghi chú PII/Card/Password & Tạo bản ghi giao dịch với status = 'Pending'
   const txDate = date_transaction instanceof Date && !isNaN(date_transaction.getTime())
     ? date_transaction
     : new Date();
@@ -197,14 +162,14 @@ async function processSepayTransaction({
       status: 'Pending',
       provider: 'BankSync',
       bank_tran_id: String(bank_tran_id),
-      idcategory: predictedCategoryId,
+      idcategory: null, // người dùng chọn khi duyệt
       note: encrypt(safeNote),
       date_transaction: txDate,
       update_at: new Date(),
     },
   });
 
-  // 6. Cập nhật số dư đồng bộ cho cả bank_account và wallet
+  // 5. Cập nhật số dư đồng bộ cho cả bank_account và wallet
   await prismaClient.bank_account.update({
     where: { id_bank_account: bankAcc.id_bank_account },
     data: { balance: newBalance, update_at: new Date() },
@@ -215,10 +180,10 @@ async function processSepayTransaction({
     data: { balance: newBalance, update_at: new Date() },
   });
 
-  // 7. Socket realtime được phát qua EventBus (bước 8) — notification.service lắng nghe
+  // 6. Socket realtime được phát qua EventBus (bước 7) — notification.service lắng nghe
   // và gọi emitBankTransaction. Không emit trực tiếp ở đây để tránh phát hai lần.
 
-  // 8. Publish EventBus nội bộ
+  // 7. Publish EventBus nội bộ
   if (eventBus && typeof eventBus.publish === 'function') {
     await eventBus.publish('bank_transaction.pending', {
       idtran: newTx.idtran,

@@ -89,11 +89,11 @@ describe('Middleware gắn trần lượt vào req', () => {
     assert.strictEqual(req.aiTurnCostCapMicroUsd, 2250);
   });
 
-  it('2. Quản trị viên không có trần động (dùng trần cứng của service)', async () => {
+  it('2. Quản trị viên cũng có trần động', async () => {
     const budget = new UsageBudget({ redis: null, now: NOW });
-    const req = { user: { idaccount: 1, idrole: 1 } };
+    const req = { user: { idaccount: 1, idrole: 1, type: 'Premium' } };
     await mk(budget)(req, fakeRes(), () => {});
-    assert.strictEqual(req.aiTurnCostCapMicroUsd, undefined);
+    assert.ok(req.aiTurnCostCapMicroUsd > 0);
   });
 });
 
@@ -164,7 +164,7 @@ describe('ChatbotService dùng trần lượt được truyền vào', () => {
     assert.strictEqual(svc._requests[3].tools, undefined);
   });
 
-  it('2. Không truyền trần (quản trị viên, gọi nội bộ): dùng trần cứng, chỉ dừng vì hết số vòng', async () => {
+  it('2. Không truyền trần (gọi nội bộ): dùng trần cứng, chỉ dừng vì hết số vòng', async () => {
     const svc = makeService();
     await run(svc);
     assert.strictEqual(svc._requests.length, 6);

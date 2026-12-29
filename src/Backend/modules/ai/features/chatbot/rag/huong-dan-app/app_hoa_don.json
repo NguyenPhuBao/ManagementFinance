@@ -1,0 +1,18 @@
+{
+  "id": "app_hoa_don",
+  "title": "Hoá đơn và dịch vụ: tạo, thanh toán, nhắc hạn, tự động trả",
+  "category": "Hướng dẫn sử dụng ứng dụng",
+  "source": "Hướng dẫn sử dụng FlowMoney",
+  "checkedAt": "2026-12-22",
+  "content": "Tạo hoá đơn, kể cả hoá đơn định kỳ:\n1. Ở Trang chủ, mở menu và chọn \"Hóa đơn & Dịch vụ\".\n2. Bấm dấu cộng ở góc trên để mở màn \"Thêm Hóa Đơn\".\n3. Nhập tên dịch vụ và số tiền.\n4. Chọn ngày bắt đầu, hạn trả và chu kỳ; bật \"Lặp lại theo chu kỳ\" nếu là hoá đơn định kỳ.\n5. Chọn ví thanh toán và danh mục.\n6. Bật \"Bật nhắc nhở thông báo đẩy\" nếu muốn được nhắc.\n7. Bấm \"Tạo Hóa Đơn & Đăng Ký Nhắc Nhở\".\n\nThanh toán hoá đơn:\n1. Ở Trang chủ, mở menu và chọn \"Hóa đơn & Dịch vụ\".\n2. Ở tab \"Cần thanh toán\", bấm \"Thanh toán\" trên hoá đơn.\n3. Kiểm tra số tiền kỳ này, ngày trả và ví; bấm \"Chọn ví khác\" nếu cần đổi ví.\n4. Bấm nút thanh toán bằng ví đã chọn.\nỨng dụng trừ số dư ví trong sổ và ghi một khoản chi, không chuyển tiền thật cho nhà cung cấp.\n\nBật tự động thanh toán hoá đơn:\n1. Khi tạo hoá đơn, hoặc mở hoá đơn rồi bấm biểu tượng sửa.\n2. Bật \"Tự động thanh toán\".\n3. Lưu lại.\nĐến hạn, ứng dụng tự trừ ví thanh toán và ghi khoản chi trong sổ. Nếu tính năng hiện khoá thì cần gói Premium.\n\nHoàn tác hoặc bỏ qua một kỳ hoá đơn:\n- Bấm nhầm thanh toán: mở hoá đơn đã trả, bấm \"Hoàn tác thanh toán\". Tiền được trả lại ví và khoản chi bị xoá.\n- Kỳ này không phải trả: mở hoá đơn, bấm \"Bỏ qua kỳ này\".\n\nSửa hoặc xoá hoá đơn:\n1. Mở \"Hóa đơn & Dịch vụ\" từ menu ở Trang chủ rồi bấm vào hoá đơn.\n2. Bấm biểu tượng sửa, đổi thông tin rồi bấm \"Cập nhật\"; hoặc bấm biểu tượng thùng rác rồi \"Xác nhận Xóa\".\nXoá hoá đơn sẽ dừng nhắc và tự động trả; các giao dịch đã thanh toán vẫn được giữ.",
+  "keywords": [
+    "hoá đơn",
+    "hóa đơn định kỳ",
+    "tạo hoá đơn",
+    "thanh toán hoá đơn",
+    "nhắc hạn",
+    "tự động thanh toán",
+    "tiền điện",
+    "tiền nước"
+  ]
+}

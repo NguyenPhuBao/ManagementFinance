@@ -1,0 +1,18 @@
+{
+  "id": "vay_tra_gop_cach_tinh_lai",
+  "title": "Cách tính lãi khoản vay và vay trả góp",
+  "category": "Quản lý nợ",
+  "source": "Thông tư 39/2016/TT-NHNN về cho vay (Văn bản hợp nhất 86/VBHN-NHNN, Điều 13); Thông tư 14/2017/TT-NHNN về phương pháp tính lãi; CFPB, What is amortization and how could it affect my auto loan?; CFPB, How does paying down a mortgage work?",
+  "sourceUrl": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/86-vbhn-nhnn.pdf",
+  "checkedAt": "2026-12-02",
+  "keywords": [
+    "vay trả góp",
+    "cách tính lãi vay",
+    "dư nợ thực tế",
+    "lãi suất quy đổi",
+    "nợ quá hạn",
+    "lãi suất năm",
+    "trả góp hằng tháng"
+  ],
+  "content": "Theo Thông tư 39/2016/TT-NHNN (Điều 13), thỏa thuận về lãi suất cho vay gồm mức lãi suất và phương pháp tính lãi. Nếu lãi suất cho vay không quy đổi theo tỷ lệ %/năm hoặc không tính theo số dư nợ cho vay thực tế và thời gian duy trì số dư đó, thì thỏa thuận cho vay phải ghi mức lãi suất quy đổi theo %/năm (một năm 365 ngày) tính theo số dư nợ thực tế.\n\nTheo Thông tư 14/2017/TT-NHNN, lãi suất tính lãi được quy đổi theo tỷ lệ %/năm, một năm là 365 ngày; số dư dùng để tính lãi là số dư nợ gốc thực tế bên vay còn phải trả; số tiền lãi của một kỳ bằng tổng tiền lãi của các ngày trong kỳ. Nếu thỏa thuận phương pháp tính lãi khác, tổ chức tín dụng phải ghi rõ lãi suất năm tương ứng theo phương pháp chuẩn này.\n\nKhi khoản vay bị chuyển nợ quá hạn, khách hàng phải trả lãi trên dư nợ gốc bị quá hạn tương ứng với thời gian chậm trả, với lãi suất không vượt quá 150% lãi suất cho vay trong hạn tại thời điểm chuyển nợ quá hạn (Điều 13 Thông tư 39/2016/TT-NHNN).\n\nVới khoản vay trả dần (tham khảo CFPB, Hoa Kỳ): mỗi khoản trả hằng tháng gồm một phần gốc và một phần lãi; đầu kỳ, phần lớn tiền trả là lãi vì dư nợ còn cao, về sau khi gốc giảm thì tiền lãi mỗi tháng giảm. Với khoản vay lãi cố định, tổng tiền trả hằng tháng thường không đổi nhưng tỷ lệ gốc và lãi thay đổi; kỳ hạn càng dài thì trả hằng tháng càng thấp nhưng tổng tiền lãi càng nhiều."
+}

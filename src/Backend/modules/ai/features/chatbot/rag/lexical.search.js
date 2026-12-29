@@ -14,6 +14,8 @@ const { tokenize } = require('./vi-text');
 const { Bm25Index } = require('./bm25');
 
 const DATA_DIR = path.join(__dirname, 'data');
+// Hướng dẫn dùng ứng dụng nằm ở ngăn và chỉ mục riêng: gộp chung sẽ làm lệch trọng số từ của kho tài chính.
+const APP_GUIDE_DIR = path.join(__dirname, 'huong-dan-app');
 
 // Cổng ép tra cứu: ưu tiên độ chính xác, vì ép nhầm tốn thêm một lần gọi LLM cho câu không cần tra. Câu bị bỏ sót vẫn còn
 // luật trong prompt. Đo 2026-11-08 trên kho 8 tài liệu (30 đoạn): độ phủ một mình KHÔNG tách được câu kiến thức khỏi câu
@@ -116,5 +118,7 @@ class LexicalKnowledgeSearch {
     return Boolean(top) && top.matchedBigrams >= FORCE_MIN_BIGRAMS && top.coverage >= FORCE_MIN_COVERAGE;
   }
 }
+
+LexicalKnowledgeSearch.APP_GUIDE_DIR = APP_GUIDE_DIR;
 
 module.exports = LexicalKnowledgeSearch;

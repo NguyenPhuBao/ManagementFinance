@@ -26,7 +26,6 @@
     "verify:household": "node scripts/verify_household_contract.js"
   },
   "dependencies": {
-    "@google/generative-ai": "^0.24.1",
     "@payos/node": "^2.0.5",
     "@prisma/client": "^6.0.0",
     "axios": "^1.19.0",

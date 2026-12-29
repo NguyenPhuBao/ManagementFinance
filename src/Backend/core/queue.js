@@ -26,10 +26,8 @@ connection.on('error', (err) => {
   }
 });
 
-// Queue definitions (4 queue — khớp Project.md 3.2.3)
+// Queue definitions (khớp Project.md 3.2.3)
 const queues = {
-  aiClassify: new Queue('ai-classify-transaction', { connection }),
-  ocrProcess: new Queue('ocr-process-receipt', { connection }),
   sendNotification: new Queue('send-notification', { connection }),
   bankWebhook: new Queue('bank-webhook', { connection }),
 };

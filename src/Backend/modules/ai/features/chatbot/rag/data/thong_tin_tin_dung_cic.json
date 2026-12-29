@@ -1,0 +1,18 @@
+{
+  "id": "thong_tin_tin_dung_cic",
+  "title": "Thông tin tín dụng và Trung tâm Thông tin tín dụng Quốc gia (CIC)",
+  "category": "Quản lý nợ",
+  "source": "Thông tư 15/2023/TT-NHNN về hoạt động thông tin tín dụng, sửa đổi bởi Thông tư 46/2026/TT-NHNN (Văn bản hợp nhất 104/2026/VBHN-NHNN); Tạp chí Ngân hàng, \"Một số điều cần biết về thông tin tín dụng...\" (05/04/2024)",
+  "sourceUrl": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/104-vbhn-nhnn.signed.pdf",
+  "checkedAt": "2026-12-02",
+  "keywords": [
+    "CIC",
+    "thông tin tín dụng",
+    "báo cáo tín dụng",
+    "lịch sử tín dụng",
+    "nợ xấu lưu bao lâu",
+    "điểm tín dụng",
+    "tra cứu CIC"
+  ],
+  "content": "Trung tâm Thông tin tín dụng Quốc gia (CIC) tạo lập sản phẩm thông tin tín dụng như báo cáo tín dụng, báo cáo chấm điểm, xếp hạng tín dụng, dựa trên thông tin các tổ chức tín dụng gửi về: thông tin định danh khách hàng vay, thông tin về cho vay và cấp tín dụng khác, thẻ tín dụng, biện pháp bảo đảm, xử lý nợ xấu và thông tin ngoại bảng (Thông tư 15/2023/TT-NHNN).\n\nThông tin tiêu cực về khách hàng vay gồm nợ xấu, vi phạm nghĩa vụ thanh toán và thông tin bất lợi khác như phá sản, vi phạm hành chính, bản án của Tòa án. Thông tin tiêu cực chỉ được cung cấp trong thời gian tối đa 5 năm kể từ ngày kết thúc thông tin đó, trừ khi phục vụ yêu cầu của cơ quan quản lý nhà nước; thông tin tín dụng được lưu giữ tại CIC tối thiểu 5 năm kể từ ngày phát sinh.\n\nKhách hàng vay được cung cấp thông tin tín dụng của chính mình theo hướng dẫn của CIC và được khai thác miễn phí các nhóm thông tin về chính mình một lần trong một năm; khi sử dụng thêm dịch vụ thì thanh toán theo quy định của CIC.\n\nTheo Tạp chí Ngân hàng (2024), điểm tín dụng tại CIC được tính từ thông tin định danh, thông tin dư nợ, lịch sử thanh toán các khoản vay và một số thông tin liên quan khác; điểm của khách hàng vay nằm trong khoảng 403 đến 706, chia làm 5 cấp độ."
+}

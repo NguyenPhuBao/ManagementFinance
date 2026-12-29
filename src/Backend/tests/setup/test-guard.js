@@ -99,7 +99,6 @@ Object.assign(process.env, {
   REDIS_UPSTASH_URL: DEAD_REDIS,
   DEEPSEEK_API_KEY: 'sk-guard',
   DEEPSEEK_BASE_URL: 'http://127.0.0.1:1',
-  GEMINI_API_KEY: 'guard',
   NODE_OPTIONS: nodeOptions.includes(self) ? nodeOptions : `${nodeOptions} --require="${self}"`.trim(),
 });
 

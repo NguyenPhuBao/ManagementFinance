@@ -7,7 +7,7 @@ const assert = require('node:assert');
 const ToolsExecutor = require('../../modules/ai/features/chatbot/tools/tools.executor');
 const { financialToolsDeclarations } = require('../../modules/ai/features/chatbot/tools/financial.tools');
 
-describe('FinancialToolsDeclarations — Khai Báo JSON Schema Chuẩn Gemini SDK', () => {
+describe('FinancialToolsDeclarations — Khai Báo JSON Schema Chuẩn', () => {
   it('1. Đủ 4 công cụ đào sâu và công cụ tra cứu kiến thức theo chuẩn Function Calling', () => {
     assert.ok(Array.isArray(financialToolsDeclarations), 'Phải là mảng declarations');
     assert.strictEqual(financialToolsDeclarations.length, 5, 'Phải có 5 tools');

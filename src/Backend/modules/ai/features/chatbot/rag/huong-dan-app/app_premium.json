@@ -1,0 +1,18 @@
+{
+  "id": "app_premium",
+  "title": "Gói Premium: nâng cấp, thanh toán, lịch sử mua",
+  "category": "Hướng dẫn sử dụng ứng dụng",
+  "source": "Hướng dẫn sử dụng FlowMoney",
+  "checkedAt": "2026-12-22",
+  "content": "Nâng cấp hoặc gia hạn Premium:\n1. Mở tab \"Cá nhân\", bấm \"Nâng cấp\" (hoặc \"Gia hạn\") trên thẻ gói tài khoản.\n2. Ở màn \"Nâng cấp Premium\", xem đặc quyền và giá rồi bấm \"Thanh toán\".\n3. Quét mã QR bằng app ngân hàng, hoặc chuyển khoản đúng số tiền và nội dung hiện trên màn hình.\n4. Chuyển xong quay lại ứng dụng, ứng dụng tự kiểm tra và kích hoạt gói.\n\nXem lịch sử mua và xử lý chuyển thừa, chuyển thiếu:\n1. Ở màn \"Nâng cấp Premium\", bấm \"Lịch sử mua\" rồi chọn đơn.\n2. Chuyển thừa: chọn \"Đồng ý kích hoạt gói\" hoặc \"Yêu cầu hoàn tiền\". Chọn hoàn tiền thì không đổi lại được.\n3. Chuyển thiếu: khoản đó chưa đủ kích hoạt gói, quản trị viên sẽ hoàn lại.\n\nTính năng bị khoá hoặc không tạo thêm được ví, ngân sách, mục tiêu: gói Basic có giới hạn số lượng và một số tính năng chỉ dành cho Premium. Danh sách đặc quyền và giá hiện hành xem ở màn \"Nâng cấp Premium\".",
+  "keywords": [
+    "premium",
+    "nâng cấp",
+    "gói",
+    "gia hạn",
+    "thanh toán",
+    "lịch sử mua",
+    "mua gói",
+    "hoàn tiền"
+  ]
+}

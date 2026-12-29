@@ -20,15 +20,9 @@ const logger = require('../../../../../core/logger');
 
 const FEATURE_ID = 'ai_assistant';
 
-function isAdmin(user) {
-  return user?.idrole === 1 || String(user?.rolename || '').toLowerCase() === 'admin';
-}
-
 function createDailyQuotaMiddleware({ quota, budget = null, permissionRepository, getLimits = getChatbotLimits }) {
   return async function dailyQuotaMiddleware(req, res, next) {
     try {
-      if (isAdmin(req.user)) return next();
-
       // Câu tiêm lệnh bị chặn thẳng, không gọi LLM (xem controller): không tốn gì nên không trừ lượt. Câu bộ lọc chặn vì
       // lạc đề thì phải hỏi AI xác nhận (có tốn tiền) nên vẫn qua kiểm ngân sách và giữ chỗ một lượt; controller trả lại
       // lượt khi AI xác nhận KHÔNG thuộc phạm vi (PO duyệt 2026-11-09).
@@ -125,4 +119,4 @@ function getUsageBudget() {
   return getDefaults().budget;
 }
 
-module.exports = { createDailyQuotaMiddleware, dailyQuotaMiddleware, getUsageBudget, isAdmin };
+module.exports = { createDailyQuotaMiddleware, dailyQuotaMiddleware, getUsageBudget };

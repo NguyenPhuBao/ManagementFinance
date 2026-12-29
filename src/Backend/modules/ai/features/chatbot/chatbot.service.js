@@ -2,12 +2,10 @@
  * Chatbot Service — Nhạc trưởng điều phối Trợ lý Tài chính AI
  * Dual-Phase Reasoning with Privacy Shield + Tools + RAG, truyền dòng (SSE).
  *
- * Nhà cung cấp LLM chọn qua `llm/provider.config.js` (CHATBOT_LLM_PROVIDER): DeepSeek (mặc định khi có khoá)
- * hoặc Gemini (đường cũ, giữ nguyên hành vi). Hai đường dùng chung: snapshot, RAG, prompt, che PII, giới hạn,
- * circuit breaker riêng của chatbot.
+ * Nhà cung cấp LLM: DeepSeek (cấu hình ở `llm/provider.config.js`). Không gọi được thì trả `done{fallback}` để
+ * ứng dụng trả lời bằng AI trên máy.
  */
 
-const { GoogleGenerativeAI } = require('@google/generative-ai');
 const { prisma } = require('../../../../config/db');
 const FinancialSnapshotService = require('./snapshot/financial.snapshot.service');
 const ToolsExecutor = require('./tools/tools.executor');
@@ -18,12 +16,16 @@ const { buildSystemPrompt } = require('./prompts/advisor.system.prompt');
 const { chatbotCircuitBreaker } = require('./resilience/circuit-breaker');
 const { getChatbotLimits } = require('./limits/chatbot.limits');
 const { sanitizeHistory } = require('./limits/request-sanitizer');
+const { createStepLabelFilter, normalizeStepLabels } = require('./limits/step-label.filter');
 const { usageToMicroUsd, estimateMicroUsd } = require('./limits/usage-cost');
 const { streamDeepseek, toOpenAiTools, LlmProviderError } = require('./llm/deepseek.provider');
-const { resolveProvider, getDeepseekConfig } = require('./llm/provider.config');
+const { getDeepseekConfig } = require('./llm/provider.config');
 const logger = require('../../../../core/logger');
 
 const TRUNCATED_NOTE = '\n\n(Câu trả lời dài hơn giới hạn nên bị cắt bớt. Bạn có thể hỏi tiếp phần còn lại.)';
+// Vòng có gọi công cụ mà chữ dài từ mức này trở lên thì có thể đã là câu trả lời, không còn là câu dẫn kiểu "Để mình tra".
+const ANSWERED_BEFORE_TOOL_CHARS = 80;
+const DO_NOT_REPEAT_NOTE = 'Người dùng đã thấy phần bạn vừa viết ở trên, không viết lại câu nào trong đó. Nếu đó mới là câu dẫn thì trả lời tiếp đầy đủ. Nếu đó đã là câu trả lời thì chỉ viết phần bổ sung hoặc đính chính từ kết quả công cụ; không có gì mới thì chỉ ghi dòng nguồn (nếu có).';
 const BROKEN_ARGS_RESULT = { error: 'Tham số công cụ bị hỏng hoặc thiếu. Gọi lại với đủ tham số hợp lệ nếu vẫn cần dữ liệu này.' };
 
 /** Đối số do mô hình sinh: chỉ nhận object JSON. Bị cắt vì hết token, null, số, mảng… đều là hỏng. */
@@ -45,7 +47,6 @@ class ChatbotService {
     this.piiMasker = new PIIMasker();
     this.breaker = chatbotCircuitBreaker;
     this.deepseekStream = streamDeepseek; // tiêm được khi test
-    this.geminiClient = (apiKey) => new GoogleGenerativeAI(apiKey); // tiêm được khi test
   }
 
   /** Lấy bản chụp sức khỏe tài chính của người dùng (dùng nội bộ để dựng ngữ cảnh). */
@@ -123,20 +124,15 @@ class ChatbotService {
       const safeHistory = sanitizeHistory(history, limits);
 
       // BƯỚC 3: Gọi nhà cung cấp LLM qua Circuit Breaker riêng của chatbot
-      const provider = resolveProvider();
       const stats = { toolRounds: 0, lookups: 0, forcedLookup: false, citationAppended: false, truncated: false };
       const ctx = { message, safeHistory, systemInstruction, userName, idaccount, onChunk, onUsage, onTool, signal, limits, turnCostCapMicroUsd, stats };
 
-      const callProvider = provider === 'deepseek'
-        ? () => this._runDeepseek(ctx)
-        : () => this._runGemini(ctx);
-
-      if (provider === 'deepseek' ? !getDeepseekConfig().apiKey : !(process.env.GEMINI_API_KEY)) {
-        logger.warn(`[ChatbotService] Chưa cấu hình khóa dịch vụ AI (${provider}). Kích hoạt dự phòng.`);
+      if (!getDeepseekConfig().apiKey) {
+        logger.warn(`[ChatbotService] Chưa cấu hình khóa dịch vụ AI. Kích hoạt dự phòng.`);
         return this._fallback({ reason: 'Hệ thống chưa thiết lập khóa dịch vụ AI', onDone });
       }
 
-      await this.breaker.execute(callProvider, {
+      await this.breaker.execute(() => this._runDeepseek(ctx), {
         // Không phản ánh sức khỏe dịch vụ: người dùng tự dừng, hoặc lỗi 4xx do phía mình gửi sai.
         boQuaLoi: (err) =>
           signal?.aborted === true ||
@@ -181,7 +177,7 @@ class ChatbotService {
     const distinct = [...new Set(citations)];
     if (distinct.length === 0) return;
     // Mô hình đã nói kho không có nội dung đúng câu hỏi (luật trong prompt): gắn nguồn lúc này là trích dẫn sai.
-    if (/chưa có (nội dung|thông tin)/i.test(turnText)) return;
+    if (/chưa có (nội dung|thông tin|hướng dẫn)/i.test(turnText)) return;
     const cited = distinct.some((c) => turnText.includes(c.slice('[Nguồn: '.length, -1)));
     if (cited) return;
     stats.citationAppended = true;
@@ -199,7 +195,8 @@ class ChatbotService {
     for (const item of history) {
       messages.push({
         role: item.role === 'model' ? 'assistant' : 'user',
-        content: this.piiMasker.maskPII(item.text, { userName }),
+        // Câu trả lời cũ còn nhãn "Bước N" thì mô hình bắt chước theo.
+        content: this.piiMasker.maskPII(item.role === 'model' ? normalizeStepLabels(item.text) : item.text, { userName }),
       });
     }
     const maskedMessage = this.piiMasker.maskPII(message, { userName });
@@ -236,6 +233,18 @@ class ChatbotService {
       let roundText = '';
       let final = null;
       let received = false;
+      const stepFilter = createStepLabelFilter();
+      const emit = (chunk) => {
+        if (!chunk) return;
+        // Chữ của vòng sau nối tiếp chữ vòng trước: tách đoạn để hai câu không dính liền.
+        if (!roundText && turnText && !/\s$/.test(turnText) && !/^\s/.test(chunk)) {
+          turnText += '\n\n';
+          if (typeof onChunk === 'function') onChunk('\n\n');
+        }
+        roundText += chunk;
+        turnText += chunk;
+        if (typeof onChunk === 'function') onChunk(chunk);
+      };
       // Nhà cung cấp chỉ gửi `usage` ở khung cuối: lượt bị huỷ hoặc đứt giữa chừng vẫn tốn tiền nên phải ước tính.
       const promptChars = JSON.stringify(messages).length + (allowTools ? JSON.stringify(tools).length : 0);
 
@@ -256,9 +265,7 @@ class ChatbotService {
           received = true;
           if (signal?.aborted) break;
           if (ev.type === 'text') {
-            roundText += ev.text;
-            turnText += ev.text;
-            if (typeof onChunk === 'function') onChunk(ev.text);
+            emit(stepFilter.push(ev.text));
           } else if (ev.type === 'done') {
             final = ev;
           }
@@ -269,6 +276,7 @@ class ChatbotService {
         throw err;
       }
 
+      if (!signal?.aborted) emit(stepFilter.flush());
       await report(round, final?.usage || null, promptChars, roundText.length);
       if (signal?.aborted) return;
 
@@ -323,96 +331,12 @@ class ChatbotService {
         }
         messages.push({ role: 'tool', tool_call_id: call.id, content });
       }
-    }
-  }
 
-  // ───────────────────────────── Gemini (đường cũ, giữ nguyên hành vi) ─────────────────────────────
-
-  async _runGemini({ message, safeHistory, systemInstruction, userName, idaccount, onChunk, onUsage, signal, limits, stats }) {
-    const apiKey = process.env.GEMINI_API_KEY;
-    const modelName = process.env.GEMINI_MODEL || require('../../config').DEFAULT_GEMINI_MODEL;
-    const genAI = this.geminiClient(apiKey);
-    const model = genAI.getGenerativeModel({
-      model: modelName,
-      systemInstruction,
-      generationConfig: {
-        temperature: 0.1, // Chống ảo giác
-        maxOutputTokens: limits.maxOutputTokens,
-      },
-      tools: [{ functionDeclarations: financialToolsDeclarations }],
-    });
-
-    const formattedHistory = [];
-    for (const item of safeHistory) {
-      formattedHistory.push({
-        role: item.role,
-        parts: [{ text: this.piiMasker.maskPII(item.text, { userName }) }],
-      });
-    }
-    // SDK Gemini yêu cầu turn đầu tiên phải là 'user'
-    while (formattedHistory.length > 0 && formattedHistory[0].role !== 'user') {
-      formattedHistory.shift();
-    }
-
-    const chatSession = model.startChat({ history: formattedHistory });
-    const reqOptions = { timeout: limits.llmTimeoutMs };
-    if (signal) reqOptions.signal = signal;
-
-    const safeUserMessage = this.piiMasker.maskPII(message, { userName });
-    const citations = [];
-    let turnText = '';
-    let promptChars = systemInstruction.length + JSON.stringify(formattedHistory).length + safeUserMessage.length;
-    const emit = (text) => {
-      turnText += text;
-      if (typeof onChunk === 'function') onChunk(text);
-    };
-
-    try {
-      await this._streamGemini({ chatSession, safeUserMessage, reqOptions, idaccount, userName, signal, limits, stats, citations, emit, addPromptChars: (n) => { promptChars += n; } });
-    } finally {
-      // Đường này chưa đọc `usageMetadata`: tính theo ước lượng để ngân sách tháng vẫn là trần cứng.
-      if (typeof onUsage === 'function') {
-        const costMicroUsd = estimateMicroUsd({ promptChars, outputChars: turnText.length });
-        try { await onUsage({ provider: 'gemini', model: modelName, costMicroUsd, estimated: true }); } catch (err) { logger.warn('[Chatbot LLM] onUsage lỗi:', err?.message); }
-      }
-    }
-    if (!signal?.aborted) this._appendMissingCitation({ citations, turnText, onChunk, stats });
-  }
-
-  async _streamGemini({ chatSession, safeUserMessage, reqOptions, idaccount, userName, signal, limits, stats, citations, emit, addPromptChars }) {
-    const resultStream = await chatSession.sendMessageStream(safeUserMessage, reqOptions);
-
-    for await (const chunk of resultStream.stream) {
-      if (signal?.aborted) {
-        logger.info('[ChatbotService] Client đã ngắt kết nối — hủy luồng streaming.');
-        break;
-      }
-
-      const functionCalls = chunk.functionCalls();
-      if (functionCalls && functionCalls.length > 0) {
-        for (const call of functionCalls.slice(0, limits.maxToolCallsPerRound)) {
-          if (signal?.aborted) break;
-          logger.info(`[Chatbot Function Call] Mô hình kích hoạt tool: ${call.name}`);
-          const isLookup = call.name === KNOWLEDGE_TOOL_NAME;
-          if (isLookup) stats.lookups += 1;
-          const toolResult = await this.toolsExecutor.executeTool(call.name, call.args, idaccount, { userName, maxResultChars: limits.maxToolResultChars });
-          if (isLookup && toolResult?.found) citations.push(toolResult.results[0].citation);
-          addPromptChars(JSON.stringify(toolResult).length);
-          if (signal?.aborted) break;
-
-          const nextStream = await chatSession.sendMessageStream([
-            { functionResponse: { name: call.name, response: toolResult } },
-          ], reqOptions);
-
-          for await (const nextChunk of nextStream.stream) {
-            if (signal?.aborted) break;
-            const text = nextChunk.text();
-            if (text) emit(text);
-          }
-        }
-      } else {
-        const text = chunk.text();
-        if (text) emit(text);
+      // Chữ đã truyền dòng không rút lại được: không dặn thì vòng sau viết lại cả câu trả lời, người dùng thấy hai lần.
+      if (roundText.trim().length >= ANSWERED_BEFORE_TOOL_CHARS) {
+        messages.push({ role: 'system', content: DO_NOT_REPEAT_NOTE });
+        turnText += '\n\n';
+        if (typeof onChunk === 'function') onChunk('\n\n');
       }
     }
   }

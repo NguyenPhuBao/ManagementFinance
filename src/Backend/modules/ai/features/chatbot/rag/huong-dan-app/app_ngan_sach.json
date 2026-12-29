@@ -1,0 +1,16 @@
+{
+  "id": "app_ngan_sach",
+  "title": "Ngân sách: tạo, sửa, xoá, theo dõi hạn mức",
+  "category": "Hướng dẫn sử dụng ứng dụng",
+  "source": "Hướng dẫn sử dụng FlowMoney",
+  "checkedAt": "2026-12-22",
+  "content": "Tạo ngân sách:\n1. Ở Trang chủ, mở menu và chọn \"Ngân sách\".\n2. Bấm \"Tạo ngân sách mới\".\n3. Chọn \"Danh mục áp dụng\" và nhập \"Hạn mức chi tiêu\".\n4. Chọn \"Loại chu kỳ\" và \"Ngày bắt đầu\"; bật \"Lặp lại theo chu kỳ\" nếu muốn tự sang kỳ mới.\n5. Đặt \"Ngưỡng cảnh báo\" nếu cần; bỏ trống thì ứng dụng cảnh báo ở mức 90%.\n6. Bấm \"Tạo ngân sách\".\n\nSửa ngân sách:\n1. Ở Trang chủ, mở menu và chọn \"Ngân sách\".\n2. Bấm biểu tượng \"Chỉnh ngân sách\" trên thẻ ngân sách.\n3. Đổi hạn mức, chu kỳ hoặc ngưỡng cảnh báo.\n4. Bấm \"Lưu thay đổi\".\nNgân sách đã hết hạn chỉ xem được.\n\nXoá ngân sách:\n1. Ở Trang chủ, mở menu và chọn \"Ngân sách\".\n2. Vuốt thẻ ngân sách sang trái.\n3. Bấm \"Xoá\" để xác nhận.\nCác giao dịch đã ghi không bị ảnh hưởng.\n\nXem tình hình một ngân sách: ở màn \"Ngân sách\", bấm vào thẻ ngân sách để xem số còn lại trong kỳ, nhịp chi, các khoản chi trong kỳ và lịch sử các kỳ. Muốn được hỏi lại trước khi ghi khoản làm vượt hạn mức, mở chỉnh ngân sách và chọn \"Hỏi trước khi ghi khoản làm vượt\".",
+  "keywords": [
+    "ngân sách",
+    "tạo ngân sách",
+    "đặt ngân sách",
+    "hạn mức",
+    "giới hạn chi tiêu",
+    "cảnh báo vượt"
+  ]
+}

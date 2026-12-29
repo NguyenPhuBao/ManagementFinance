@@ -1,3 +1,5 @@
+> ⛔ **Phần máy chủ đã gỡ ngày 2026-12-12.** Máy chủ không còn tuyến OCR và không còn gọi Gemini; đọc hoá đơn làm trên điện thoại. Những đoạn mô tả máy chủ bên dưới là đặc tả lịch sử.
+
 # ĐẶC TẢ KỸ THUẬT & NGHIỆP VỤ CHỨC NĂNG RECEIPT & BANK TRANSFER OCR (ORC.md)
 > **Nguồn sự thật cho chức năng Bóc Tách Hóa Đơn & Biên Lai Chuyển Tiền (Receipt, Bank Transfer & SMS OCR)**  
 > *Cập nhật chuẩn hóa phân tách trách nhiệm theo chỉ đạo PO ngày 2026-09-03.*

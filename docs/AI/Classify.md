@@ -1,3 +1,5 @@
+> ⛔ **Đã gỡ khỏi máy chủ ngày 2026-12-12.** Máy chủ không còn phân loại giao dịch và không còn gọi Gemini. Gợi ý danh mục do ứng dụng làm trên máy. Nội dung dưới đây là đặc tả lịch sử.
+
 # ĐẶC TẢ KỸ THUẬT & NGHIỆP VỤ CHỨC NĂNG AI PHÂN LOẠI GIAO DỊCH (Classify.md)
 > **Nguồn sự thật cho chức năng Phân Loại Giao Dịch Bằng Trí Tuệ Nhân Tạo (AI Transaction Classification)**  
 > *Được PO phê duyệt ngày 2026-09-02.*

@@ -23,7 +23,7 @@ class LlmProviderError extends Error {
   }
 }
 
-/** Khai báo công cụ kiểu Gemini (`type: 'OBJECT'`) → JSON Schema chuẩn bọc `type: 'function'`. Không sửa bản gốc. */
+/** Khai báo công cụ viết hoa kiểu dữ liệu (`type: 'OBJECT'`) → JSON Schema chuẩn bọc `type: 'function'`. Không sửa bản gốc. */
 function lowerSchemaTypes(node) {
   if (Array.isArray(node)) return node.map(lowerSchemaTypes);
   if (!node || typeof node !== 'object') return node;

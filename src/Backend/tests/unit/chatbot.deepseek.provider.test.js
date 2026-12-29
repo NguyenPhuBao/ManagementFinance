@@ -39,7 +39,7 @@ const baseArgs = {
   timeoutMs: 5000,
 };
 
-describe('toOpenAiTools — chuyển khai báo công cụ kiểu Gemini sang JSON Schema chuẩn', () => {
+describe('toOpenAiTools — chuyển khai báo công cụ kiểu viết hoa sang JSON Schema chuẩn', () => {
   it('1. Kiểu viết thường, bọc type=function, giữ tên và mô tả', () => {
     const tools = toOpenAiTools(financialToolsDeclarations);
     assert.strictEqual(tools.length, financialToolsDeclarations.length);

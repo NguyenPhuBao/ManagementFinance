@@ -10,7 +10,6 @@ const assert = require('node:assert');
 const ChatbotService = require('../../modules/ai/features/chatbot/chatbot.service');
 const { CircuitBreaker } = require('../../modules/ai/features/chatbot/resilience/circuit-breaker');
 const { LlmProviderError } = require('../../modules/ai/features/chatbot/llm/deepseek.provider');
-const { resolveProvider } = require('../../modules/ai/features/chatbot/llm/provider.config');
 
 const ENV_KEYS = ['CHATBOT_LLM_PROVIDER', 'DEEPSEEK_API_KEY', 'DEEPSEEK_MODEL', 'AI_MAX_TOOL_ROUNDS', 'AI_MAX_TOOL_CALLS_PER_ROUND', 'AI_MAX_OUTPUT_TOKENS', 'AI_MAX_TURN_COST_MICRO_USD'];
 
@@ -50,14 +49,35 @@ async function run(svc, over = {}) {
   return { chunks, done: doneArg };
 }
 
-describe('resolveProvider — chọn nhà cung cấp cho Chatbot', () => {
-  it('1. Chỉ định rõ thì theo chỉ định', () => {
-    assert.strictEqual(resolveProvider({ CHATBOT_LLM_PROVIDER: 'gemini', DEEPSEEK_API_KEY: 'k' }), 'gemini');
-    assert.strictEqual(resolveProvider({ CHATBOT_LLM_PROVIDER: 'deepseek' }), 'deepseek');
+describe('Chatbot chỉ dùng DeepSeek', () => {
+  it('1. Thiếu khoá DeepSeek thì báo dự phòng, dù môi trường còn khoá của nhà cung cấp cũ', async () => {
+    const saved = [process.env.DEEPSEEK_API_KEY, process.env.GEMINI_API_KEY, process.env.CHATBOT_LLM_PROVIDER];
+    delete process.env.DEEPSEEK_API_KEY;
+    delete process.env.CHATBOT_LLM_PROVIDER;
+    process.env.GEMINI_API_KEY = 'k';
+    try {
+      const svc = new ChatbotService();
+      svc.snapshotService = { generateSnapshot: async () => null };
+      svc._getUserName = async () => '';
+      let called = false;
+      svc.deepseekStream = async function* () { called = true; };
+      let done;
+      await svc.chatStream({ message: 'xin chào', idaccount: 5, onChunk: () => {}, onDone: (d) => { done = d; } });
+      assert.strictEqual(done.fallback, true);
+      assert.strictEqual(called, false);
+    } finally {
+      ['DEEPSEEK_API_KEY', 'GEMINI_API_KEY', 'CHATBOT_LLM_PROVIDER'].forEach((k, i) => { if (saved[i] === undefined) delete process.env[k]; else process.env[k] = saved[i]; });
+    }
   });
-  it('2. Không chỉ định: có khoá DeepSeek thì dùng DeepSeek, không thì giữ Gemini (không vỡ khi chưa cấu hình)', () => {
-    assert.strictEqual(resolveProvider({ DEEPSEEK_API_KEY: 'k' }), 'deepseek');
-    assert.strictEqual(resolveProvider({}), 'gemini');
+
+  it('2. Không còn đường Gemini và thư viện của nó trong trợ lý', () => {
+    const fs = require('node:fs');
+    const path = require('node:path');
+    const root = path.join(__dirname, '../..');
+    const service = fs.readFileSync(path.join(root, 'modules/ai/features/chatbot/chatbot.service.js'), 'utf8');
+    assert.doesNotMatch(service, /gemini|GoogleGenerativeAI/i);
+    assert.strictEqual(require('../../modules/ai/features/chatbot/llm/provider.config').resolveProvider, undefined);
+    assert.strictEqual(require('../../package.json').dependencies['@google/generative-ai'], undefined);
   });
 });
 
@@ -228,6 +248,51 @@ describe('ChatbotService (DeepSeek)', () => {
     const { chunks, done: d } = await run(svc, { signal: ac.signal });
     assert.strictEqual(d, undefined);
     assert.deepStrictEqual(chunks, ['a']);
+  });
+
+  it('12b. Đã viết câu trả lời dài rồi mới gọi công cụ: vòng sau được dặn không lặp lại, phần viết thêm xuống dòng', async () => {
+    const dai = 'Cách lập ngân sách dễ theo nhất là quy tắc 50/30/20: chia thu nhập cho thiết yếu, mong muốn và tiết kiệm. ';
+    const svc = makeService({
+      rounds: [
+        [text(dai), toolDone([{ id: 'c1', name: 'get_bill_details', args: '{}' }])],
+        [text('Bổ sung.'), done()],
+      ],
+    });
+    const { chunks } = await run(svc);
+    const cuoi = svc._requests[1].messages.at(-1);
+    assert.strictEqual(cuoi.role, 'system');
+    assert.match(cuoi.content, /không viết lại/);
+    assert.match(cuoi.content, /câu dẫn thì trả lời tiếp đầy đủ/);
+    assert.strictEqual(chunks.join(''), `${dai}\n\nBổ sung.`);
+  });
+
+  it('12c. Chỉ viết câu dẫn ngắn trước khi gọi công cụ thì không thêm lời dặn', async () => {
+    const svc = makeService({
+      rounds: [
+        [text('Để mình tra. '), toolDone([{ id: 'c1', name: 'get_bill_details', args: '{}' }])],
+        [text('Có 2 hóa đơn.'), done()],
+      ],
+    });
+    const { chunks } = await run(svc);
+    assert.strictEqual(svc._requests[1].messages.at(-1).role, 'tool');
+    assert.strictEqual(chunks.join(''), 'Để mình tra. Có 2 hóa đơn.');
+  });
+
+  it('12e. Câu dẫn không có khoảng trắng cuối thì phần viết sau công cụ được tách đoạn, không dính liền', async () => {
+    const svc = makeService({
+      rounds: [
+        [text('Để mình xem.'), toolDone([{ id: 'c1', name: 'get_bill_details', args: '{}' }])],
+        [text('Có 2 hóa đơn.'), done()],
+      ],
+    });
+    assert.strictEqual((await run(svc)).chunks.join(''), 'Để mình xem.\n\nCó 2 hóa đơn.');
+  });
+
+  it('12d. Nhãn "Bước N" tới ứng dụng thành số thứ tự; tên bước của khung trong lịch sử bị bỏ nhãn', async () => {
+    const svc = makeService({ rounds: [[text('**Bư'), text('ớc 1 — Trừ bảo hiểm**\nBước'), done()]] });
+    const { chunks } = await run(svc, { history: [{ role: 'user', text: 'chào' }, { role: 'model', text: 'Bước 1 — Nhận định\nỔn' }] });
+    assert.strictEqual(chunks.join(''), '1. **Trừ bảo hiểm**\nBước');
+    assert.strictEqual(svc._requests[0].messages.find((m) => m.role === 'assistant').content, 'Nhận định\nỔn');
   });
 
   it('13. Lịch sử và câu hỏi được che PII trước khi gửi đi', async () => {

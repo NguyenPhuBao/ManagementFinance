@@ -1,0 +1,17 @@
+{
+  "id": "app_thong_bao",
+  "title": "Thông báo: xem, bật tắt, giờ nhắc, đọc biến động số dư",
+  "category": "Hướng dẫn sử dụng ứng dụng",
+  "source": "Hướng dẫn sử dụng FlowMoney",
+  "checkedAt": "2026-12-22",
+  "content": "Bật hoặc tắt thông báo:\n1. Mở tab \"Cá nhân\".\n2. Bấm \"Cài đặt thông báo\".\n3. Ở mục \"Loại thông báo\", bật hoặc tắt từng nhóm như Hoá đơn, Ngân sách, Mục tiêu.\n4. Tắt \"Hiện trên màn hình khoá\" nếu chỉ muốn xem trong ứng dụng, hoặc đặt \"Giờ im lặng\".\n\nĐặt giờ nhắc:\n1. Mở tab \"Cá nhân\", bấm \"Cài đặt thông báo\".\n2. Đặt \"Giờ nhắc trong ngày\" cho hoá đơn, bật \"Nhắc ghi chép hằng ngày\" hoặc \"Tổng kết tuần\" và chọn giờ.\n3. Có thể đặt thêm mức \"Cảnh báo số dư thấp\" và \"Cảnh báo khoản chi lớn\".\n\nXem thông báo: bấm biểu tượng chuông ở Trang chủ. Bấm \"Đọc tất cả\" để đánh dấu đã đọc, vuốt một thông báo sang trái để xoá.\n\nTự điền giao dịch từ thông báo ngân hàng (biến động số dư):\n1. Mở tab \"Cá nhân\", bấm \"Cài đặt thông báo\".\n2. Ở mục \"Tự động hoá giao dịch\", bật \"Đọc biến động số dư\".\n3. Đọc cam kết, bấm \"Đồng ý và mở Cài đặt\" rồi cấp quyền truy cập thông báo.\n4. Khi có tin mới, mở tab \"Giao dịch\" để duyệt và lưu.\nHiện đọc được MB Bank, MoMo và ZaloPay. Ứng dụng chỉ điền sẵn, bạn xem lại rồi mới lưu.",
+  "keywords": [
+    "thông báo",
+    "tắt thông báo",
+    "bật thông báo",
+    "nhắc nhở",
+    "giờ im lặng",
+    "biến động số dư",
+    "nhắc ghi chép"
+  ]
+}

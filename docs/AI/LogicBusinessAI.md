@@ -15,11 +15,8 @@ Ban đầu, dự án dự kiến xây dựng phần lớn các chức năng AI t
    - Chạy trực tiếp trên thiết bị (Offline-First) giúp ứng dụng phản hồi tức thì, bảo vệ quyền riêng tư dữ liệu cá nhân theo cam kết F1 và Nghị định 13/2023/NĐ-CP.
 2. **Backend chỉ giữ lại các chức năng thuần AI và các tác vụ gọi Cloud LLM cần quản lý API Key:**
    - Tuyệt đối **không đưa API Key lên Client Mobile** để tránh nguy cơ rò rỉ token và mất kiểm soát chi phí.
-   - Backend đóng vai trò AI Gateway: giữ `GEMINI_API_KEY`, thiết lập chốt chặn lọc dữ liệu nhạy cảm (**PII Masking**), kiểm soát định dạng phản hồi (**Strict Grounding**) và cung cấp năng lực tính toán AI cấp cao (Chatbot, Đánh giá sức khỏe tài chính).
-3. **Nguyên tắc bảo tồn 100% mã nguồn Backend làm cơ sở cho Client-app xây dựng:**
-   - Đối với các chức năng đưa lên Client-app (như Tầng 1 Keyword Matcher, Tầng 2 NLP Matcher của Phân loại giao dịch, hoặc Bộ khử trùng lặp Deduplication Engine `dedup.service.js`...), **TOÀN BỘ MÃ NGUỒN VÀ DỊCH VỤ HIỆN TẠI VẪN ĐƯỢC GIỮ LẠI NGUYÊN VẸN TRONG BACKEND**.
-   - Mục đích: Làm cơ sở nền tảng chuẩn hóa (ground truth) để Client-app đối chiếu thuật toán, kế thừa logic và hỗ trợ kiểm thử liên thông (fallback).
-   - **QUY TẮC CỐT LÕI: TUYỆT ĐỐI KHÔNG TỰ Ý XÓA BỎ BẤT KỲ MÃ NGUỒN HAY TÀI LIỆU NÀO ĐÃ LÀM TẠI BACKEND.**
+   - Backend đóng vai trò AI Gateway: giữ `DEEPSEEK_API_KEY`, thiết lập chốt chặn lọc dữ liệu nhạy cảm (**PII Masking**), kiểm soát định dạng phản hồi (**Strict Grounding**) và cung cấp năng lực tính toán AI cấp cao (Chatbot, Đánh giá sức khỏe tài chính).
+3. **Mã không còn nơi nào gọi thì gỡ (từ 2026-12-12):** máy chủ đã gỡ đọc hoá đơn, phân loại giao dịch và khử trùng lặp; các việc này làm trên điện thoại. Mã cũ tra trong lịch sử Git.
 
 ---
 
@@ -27,9 +24,9 @@ Ban đầu, dự án dự kiến xây dựng phần lớn các chức năng AI t
 
 | STT | Tên Chức Năng | Nơi Triển Khai | Bản Chất Kỹ Thuật & Cơ Chế Phối Hợp | Trạng Thái |
 |:---:|---|:---:|---|:---:|
-| **1** | **Tự Động Phân Loại Giao Dịch**<br>*(Transaction Auto Classification)* | **Client-app** (T1)<br>+<br>**Backend** (T3) | • **Client-app:** Xử lý Tầng 1 (Keyword Matcher qua `CategorySuggestionEngine`) chạy cục bộ trên Drift SQLite v27 để phản hồi tức thì. Tầng 2 không đưa lên client (đo sai 2/3).<br>• **Backend:** Giữ tầng sâu nhất (Tầng 3 - Cloud LLM Gemini Flash Few-Shot Reasoning) sẵn sàng phục vụ khi cần, kèm bộ lọc PII Masking. Phía Client-app hiện phân loại tại chỗ, không bắt buộc gọi API Backend. | 🟢 **T1 chạy ở Client-app** (`CategorySuggestionEngine`)<br>• T2 không đưa lên client<br>• T3 sẵn sàng ở Backend |
-| **2** | **Quét Hóa Đơn & Biên Lai**<br>*(Smart Receipt OCR)* | **Client-app** (chụp/xác nhận)<br>+<br>**Backend** (tầng sâu) | • **Client-app:** Chụp ảnh, hiển thị và cho người dùng chỉnh sửa/xác nhận phương án ghi nhận.<br>• **Backend:** Giữ tầng sâu nhất dùng Multimodal LLM (Gemini 3.5 Flash, đọc linh hoạt qua `process.env.GEMINI_MODEL`) để bóc tách các hóa đơn/biên lai chụp lên qua endpoint `POST /api/ai/ocr/parse`. | ⬜ **Client-app chưa làm** (lộ trình bước 6)<br>• Backend đã có `POST /api/ai/ocr/parse` |
-| **3** | **Khử Trùng Lặp Giao Dịch**<br>*(Transaction Deduplication Engine)* | **Client-app** (trên máy)<br>+<br>**Backend** (OCR) | • **Client-app:** Gộp trùng từ 3 nguồn dữ liệu giao dịch trên máy: (1) Tin biến động số dư đọc qua `NotificationListenerService` từ danh sách trắng đã đo thực tế: **MB Bank** (`com.mbmobile`), **MoMo** (`com.mservice.momotransfer`), **ZaloPay** (`vn.com.vng.zalopay`) — **không đọc SMS**; (2) **Ảnh biên lai người dùng chủ động chia sẻ** (bóc tách chữ qua Google ML Kit Text Recognition, 100% on-device offline); (3) **Nhắc ghi sau khi dùng app ngân hàng $\ge$ 20s** (quyền `PACKAGE_USAGE_STATS`, WorkManager 15 phút, 100% on-device offline, không gửi dữ liệu ra ngoài, form mở số tiền trống để người dùng tự nhập). Lọc OTP trước khi ghi đĩa; nhắc khi sổ đã có khoản cùng số tiền trong ngày (không chặn). Kênh liên kết ngân hàng (Module Bank) và SMS server đã dừng hoàn toàn, không liên quan đến cơ chế chia sẻ biên lai và nhắc nhở cục bộ.<br>• **Backend:** Giữ `dedup.service.js` cho `POST /api/ai/ocr/parse`. | 🟢 **Nguồn 1 & 2 đã hoàn thành** (2026-09-30 & 2026-10-02 trên OnePlus 13R & Realme)<br>⏳ **Nguồn 3 PO đã duyệt thiết kế**, Client-app đang triển khai mã nguồn<br>• Backend đã có cho OCR |
+| **1** | **Tự Động Phân Loại Giao Dịch** | **Client-app** | Gợi ý danh mục chạy trên điện thoại (`CategorySuggestionEngine`). Máy chủ không phân loại. | 🟢 Chạy ở Client-app |
+| **2** | **Quét Hóa Đơn & Biên Lai** | **Client-app** | Đọc và xác nhận trên điện thoại. Máy chủ không có tuyến OCR. | 🟢 Xử lý ở Client-app |
+| **3** | **Khử Trùng Lặp Giao Dịch**<br>*(Transaction Deduplication Engine)* | **Client-app** (trên máy) | • **Client-app:** Gộp trùng từ 3 nguồn dữ liệu giao dịch trên máy: (1) Tin biến động số dư đọc qua `NotificationListenerService` từ danh sách trắng đã đo thực tế: **MB Bank** (`com.mbmobile`), **MoMo** (`com.mservice.momotransfer`), **ZaloPay** (`vn.com.vng.zalopay`) — **không đọc SMS**; (2) **Ảnh biên lai người dùng chủ động chia sẻ** (bóc tách chữ qua Google ML Kit Text Recognition, 100% on-device offline); (3) **Nhắc ghi sau khi dùng app ngân hàng $\ge$ 20s** (quyền `PACKAGE_USAGE_STATS`, WorkManager 15 phút, 100% on-device offline, không gửi dữ liệu ra ngoài, form mở số tiền trống để người dùng tự nhập). Lọc OTP trước khi ghi đĩa; nhắc khi sổ đã có khoản cùng số tiền trong ngày (không chặn). Kênh liên kết ngân hàng (Module Bank) và SMS server đã dừng hoàn toàn, không liên quan đến cơ chế chia sẻ biên lai và nhắc nhở cục bộ. | 🟢 **Nguồn 1 & 2 đã hoàn thành** (2026-09-30 & 2026-10-02 trên OnePlus 13R & Realme)<br>⏳ **Nguồn 3 PO đã duyệt thiết kế**, Client-app đang triển khai mã nguồn |
 | **4** | **Trợ Lý Tài Chính Thông Minh**<br>*(AI Financial Copilot / Chatbot)* | **Backend** (chính)<br>+<br>**Client-app** (offline) | • **Backend:** Trợ lý trực tuyến theo chuẩn [`docs/AI/ChatbotAI.md`](ChatbotAI.md) (Dual-Phase Reasoning with Privacy Shield: Anonymized Snapshot + On-demand Tools + RAG tri thức tĩnh + Redis Token-Bucket Limiter + Snapshot Cache + Circuit Breaker). Không lưu dữ liệu cá nhân vào Vector DB.<br>• **Client-app:** Đã có Trợ lý AI chạy trên máy (Gemma 4 E2B + 9 tool chỉ đọc trên SQLite, dùng được khi mất mạng; xem chức năng 10). | 🟢 **Đã hoàn thành (Backend + Admin-web)**<br>*(Client-app đã có trợ lý offline)* |
 | **5** | **Dự Báo Chi Tiêu & Dòng Tiền**<br>*(Cashflow Forecasting)* | **Client-app** (100%) | Đẩy hoàn toàn sang Client-app. Thuật toán dự báo dòng tiền 30 ngày chạy trực tiếp trên máy (`du_bao_dong_tien.dart`), tích hợp dữ liệu hóa đơn (`Bills`) và mục tiêu (`Goals`). | 🟢 **Đã hoàn thành**<br>*(Mã nguồn Client-app đã hoàn tất)* |
 | **6** | **Gợi Ý Thiết Lập Ngân Sách Thông Minh**<br>*(Smart Budget Recommendation)* | **Client-app** (100%) | Đẩy hoàn toàn sang Client-app. Tính toán tại chỗ qua hàm `BudgetRepository.suggestAmount` với cửa sổ cuộn linh hoạt $\le 90$ ngày dựa trên lịch sử chi tiêu thực tế. | 🟢 **Đã hoàn thành**<br>*(Đã làm tại Client-app)* |
@@ -40,20 +37,9 @@ Ban đầu, dự án dự kiến xây dựng phần lớn các chức năng AI t
 
 ---
 
-## 3. CHI TIẾT 4 CHỨC NĂNG ĐƯỢC XÂY DỰNG & GIỮ LẠI TẠI BACKEND
+## 3. CHI TIẾT CHỨC NĂNG AI TẠI BACKEND
 
-### 3.1. Tầng Sâu Nhất Gọi LLM Của Tự Động Phân Loại Giao Dịch (Tier 3 Classifier)
-- **Vị trí:** [`src/Backend/modules/ai/features/classify/pipeline/llm.classifier.js`](../../src/Backend/modules/ai/features/classify/pipeline/llm.classifier.js)
-- **Vai trò:** Tầng sâu nhất sẵn sàng tại Backend phục vụ khi cần mở rộng (Cloud LLM Gemini Flash Few-Shot Reasoning). Phía Client-app hiện phân loại hoàn toàn tại chỗ qua `CategorySuggestionEngine` trên máy, không bắt buộc gửi lên Backend.
-- **Bảo mật & Kiểm duyệt:**
-  - Áp dụng bộ lọc `maskTransactionDescription` từ `masking.util.js` (lọc số thẻ tín dụng qua Luhn, mã CVV, mật khẩu; che `[SĐT]`, `[STK]`, `[EMAIL]`) trước khi gửi sang Google Gemini.
-  - Sử dụng chiến thuật U-Shape Context và prompt ép kiểu JSON Schema.
-  - Thi hành **Strict Grounding**: từ chối tuyệt đối kết quả nếu LLM bịa đặt `category_id` lạ.
-
-### 3.2. Tầng Sâu Nhất Gọi LLM Của Quét Hóa Đơn & Biên Lai (Smart Receipt OCR)
-- **Vị trí:** [`src/Backend/modules/ai/features/ocr/ocr.service.js`](../../src/Backend/modules/ai/features/ocr/ocr.service.js)
-- **Vai trò:** Nhận ảnh hóa đơn/biên lai từ Mobile app qua endpoint `POST /api/ai/ocr/parse`, gọi mô hình Gemini 3.5 Flash Multimodal (đọc linh hoạt qua `process.env.GEMINI_MODEL`) để bóc tách thông tin phức tạp.
-- **Đầu ra:** Trích xuất chi tiết từng mặt hàng (`items`), tổng tiền (`total_amount`), thuế, ngày giờ, đơn vị bán (`merchant`), và tự động sửa sai tổng tiền (self-healing).
+> Tầng gọi mô hình của phân loại giao dịch (3.1) và của đọc hoá đơn (3.2) đã gỡ khỏi máy chủ ngày 2026-12-12. Trợ lý dùng DeepSeek V4.1 Flash (`deepseek-flash`); khi lỗi, ứng dụng trả lời bằng AI trên máy.
 
 ### 3.3. Trợ Lý Tài Chính Thông Minh (AI Financial Copilot / Chatbot) — *Xây dựng đợt này*
 - **Vị trí:** [`src/Backend/modules/ai/features/chatbot/`](../../src/Backend/modules/ai/features/chatbot/) (Chuẩn kiến trúc: [`docs/AI/ChatbotAI.md`](ChatbotAI.md)).

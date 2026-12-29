@@ -97,8 +97,8 @@ Client-app tương tác với máy chủ thông qua 2 kênh độc lập nhưng 
 | **6** | `account.downgraded` | `account_<id>` | Cron 00:00 hạ cấp hết hạn Premium | Chuyển tài khoản về gói Basic | ⚠️ Cao |
 | **7** | `account.countdown` | `account_<id>` | Cron 00:00 đếm ngược xóa 30 ngày | App không nghe; số ngày lấy từ `countdown` của `/auth/profile` | ℹ️ Tiêu chuẩn |
 | **8** | `sync.completed` | `account_<id>` | Push thành công (phát cho mọi máy của tài khoản, cả máy vừa đẩy). Từ 2026-11-17 **không** phát khi Admin đổi danh mục hệ thống (khuôn chỉ áp cho tài khoản mới) | Đánh thức thiết bị kéo Delta Pull về | 🔇 Im lặng |
-| **9** | `ocr.completed` | `account_<id>` | Worker hoàn tất bóc tách OCR | Thông báo bóc tách xong, kích hoạt sync | ℹ️ Tiêu chuẩn |
-| **10** | `ocr.duplicate` | `account_<id>` | AI phát hiện hóa đơn trùng lặp | Cảnh báo hóa đơn đã tồn tại | ⚠️ Cảnh báo |
+| **9** | `ocr.completed` | — | Đã gỡ 2026-12-12 cùng tuyến `/api/ai/ocr` | Server không phát | — |
+| **10** | `ocr.duplicate` | — | Đã gỡ 2026-12-12 cùng tuyến `/api/ai/ocr` | Server không phát | — |
 | **11** | `user.notification` | `account_<id>` | Chưa dùng: server chưa phát | App không nghe | ℹ️ Tiêu chuẩn |
 | **12** | `payment.success` | `account_<id>` | JIT sync đơn (`getOrderStatus`); webhook chỉ tới `admin_room` | Tín hiệu: màn đang mở hỏi lại server | ℹ️ Tiêu chuẩn |
 | **13** | `payment.order_cancelled` | `account_<id>` | Người dùng / Hệ thống hủy đơn | Cập nhật trạng thái đơn thành CANCELLED | ℹ️ Tiêu chuẩn |
@@ -302,6 +302,9 @@ Client-app tương tác với máy chủ thông qua 2 kênh độc lập nhưng 
 ---
 
 ### 4.8. `ocr.completed` & `ocr.duplicate` — Kết Quả Bóc Tách Hóa Đơn OCR
+
+> **Đã gỡ 2026-12-12:** server không còn phát hai sự kiện này. Phần dưới giữ lại để tra cứu.
+
 * **Kênh phát:** `account_<idaccount>`.
 * **Nguồn kích hoạt:** Worker hoàn tất phân tích ảnh hóa đơn hoặc AI phát hiện hóa đơn trùng lặp.
 * **Cấu trúc Payload:**

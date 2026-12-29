@@ -143,12 +143,14 @@ describe('Middleware: chặn khi hết ngân sách tháng', () => {
     assert.strictEqual(next, true);
   });
 
-  it('3. Quản trị viên không bị tính ngân sách', async () => {
+  it('3. Quản trị viên cũng bị tính ngân sách như mọi người', async () => {
     const budget = new UsageBudget({ redis: null, now: () => new Date('2026-11-07T03:00:00Z') });
     await budget.add(1, 999999999);
+    const res = fakeRes();
     let next = false;
-    await mk(budget, 1)({ user: { idaccount: 1, idrole: 1 } }, fakeRes(), () => { next = true; });
-    assert.strictEqual(next, true);
+    await mk(budget, 1)({ user: { idaccount: 1, idrole: 1 } }, res, () => { next = true; });
+    assert.strictEqual(next, false);
+    assert.strictEqual(res.body.code, 'AI_MONTHLY_BUDGET');
   });
 });
 
@@ -167,13 +169,13 @@ describe('Controller ghi chi phí thật vào ngân sách người dùng', () =>
     assert.deepStrictEqual(added, [[5, 1368], [5, 700]]);
   });
 
-  it('2. Quản trị viên không bị ghi chi phí', async () => {
+  it('2. Chi phí của tài khoản quản trị cũng được ghi', async () => {
     const added = [];
     chatbotController.getBudget = () => ({ add: async (id, n) => { added.push([id, n]); } });
     chatbotController.streamGuard = new StreamGuard({ perUser: 1, global: 5 });
-    chatbotController.chatbotService = { chatStream: async (p) => { assert.strictEqual(p.onUsage, undefined); p.onDone({}); } };
+    chatbotController.chatbotService = { chatStream: async (p) => { await p.onUsage({ costMicroUsd: 1368 }); p.onDone({}); } };
     await chatbotController.handleChatStream(req({ idaccount: 1, idrole: 1 }), res());
-    assert.deepStrictEqual(added, []);
+    assert.deepStrictEqual(added, [[1, 1368]]);
   });
 });
 

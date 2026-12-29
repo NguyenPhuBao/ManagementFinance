@@ -108,3 +108,6 @@ NCKH/*
 # Tệp người dùng tải lên khi chạy kho lưu trữ chế độ local (minh chứng hoàn tiền, bản sao dữ liệu): không commit
 src/Backend/Assets/Storage/
 src/Backend/Assets/Refunds/
+
+# Mã khôi phục tài khoản Supabase: giữ tại máy, không bao giờ đưa lên git
+docs/Deploy/supabase-recovery-codes.txt

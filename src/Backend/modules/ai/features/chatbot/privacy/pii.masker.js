@@ -36,6 +36,7 @@ class PIIMasker {
         needs_essential: `${rawSnapshot.needs_percent || 0}%`,
         wants_lifestyle: `${rawSnapshot.wants_percent || 0}%`,
         savings_debt: `${rawSnapshot.savings_percent || 0}%`,
+        ...(rawSnapshot.uncategorized_percent > 0 ? { uncategorized: `${rawSnapshot.uncategorized_percent}%` } : {}),
       },
       spendingInsights: {
         topExpenseCategories: Array.isArray(rawSnapshot.topExpenseCategories)
